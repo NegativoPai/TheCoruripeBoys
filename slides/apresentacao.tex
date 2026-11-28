@@ -49,49 +49,220 @@
     frame=single
 }
 
+
 % Informacoes da apresentacao
 \title[Analisador Léxico]{Analisador Léxico utilizando Autômatos Finitos Determinísticos}
 \subtitle{Mini-Linguagem Coruripe}
-\author[TheCoruripeBoys]{Equipe TheCoruripeBoys}
-\institute{Ciência da Computação}
+
+\author[TheCoruripeBoys]{
+    João Manoel da Silva Santos \\
+    William Ângelo Ribeiro Santos \\
+    Ivan Pedro Batista dos Santos \\
+    Thallys Deryck Azevedo da Silva \\
+    Edison Campos Cavalcante \\
+    José Gustavo Tenório Guimarães
+}
+
+\institute{
+    Ciência da Computação -- 6º Período \\
+    Linguagens Formais e Autômatos Finitos
+}
+
 \date{\today}
 
 \begin{document}
 
-% Slide 1 - Capa
+% CAPA
 \begin{frame}
     \titlepage
 \end{frame}
 
-% Slide 2 - Sumario
+% SUMARIO
 \begin{frame}{Sumário}
     \tableofcontents
 \end{frame}
 
-% Introducao
+% INTRODUCAO
 \section{Introdução}
 
 \begin{frame}{Introdução e objetivos}
+
+    \begin{block}{Proposta do projeto}
+        Desenvolver um analisador léxico para a
+        mini-linguagem Coruripe utilizando Autômatos
+        Finitos Determinísticos (AFDs).
+    \end{block}
+
     \begin{itemize}
-        \item Desenvolvimento de um analisador léxico.
-        \item Reconhecimento de tokens de uma mini-linguagem.
-        \item Utilização de Autômatos Finitos Determinísticos.
-        \item Implementação e validação em Python.
+        \item Definir as regras léxicas da linguagem.
+        \item Modelar seis classes de tokens por meio de AFDs.
+        \item Aplicar técnicas de minimização.
+        \item Implementar um scanner em Python.
+        \item Validar o funcionamento por meio de testes.
     \end{itemize}
+
 \end{frame}
 
-% Mini-linguagem
+% MINI-LINGUAGEM
 \section{Mini-Linguagem}
 
 \begin{frame}{A Mini-Linguagem Coruripe}
-    % Inserir regras oficiais da linguagem.
-    Conteúdo em desenvolvimento.
+
+    A linguagem foi desenvolvida para demonstrar,
+    na prática, os conceitos de análise léxica
+    e autômatos finitos.
+
+    \vspace{0.3cm}
+
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{ll}
+            \hline
+            \textbf{Classe de token} & \textbf{Exemplos} \\
+            \hline
+            Palavra-chave & \texttt{se, senao, var, fim} \\
+            Identificador & \texttt{sentinela, taxa, x1} \\
+            Inteiro & \texttt{0, 10, 125} \\
+            Float & \texttt{1.5, 3.14, 0.8} \\
+            Operador & \texttt{+, -, *, ==, >=} \\
+            Delimitador & \texttt{( ) ; ,} \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \begin{block}{Alfabeto}
+        77 símbolos, além dos espaços, tabulações
+        e quebras de linha.
+    \end{block}
+
 \end{frame}
 
-% Fundamentacao
+\begin{frame}{Regras de formação dos tokens}
+
+    \begin{block}{Identificadores}
+        Iniciam com uma letra ou sublinhado,
+        seguidos de letras, dígitos ou sublinhados.
+        Não são permitidos acentos ou cedilha.
+    \end{block}
+
+    \begin{block}{Números inteiros}
+        Zero ou um dígito de 1 a 9 seguido
+        de zero ou mais dígitos.
+
+        \centering
+        \texttt{0 | [1-9][0-9]*}
+    \end{block}
+
+    \begin{block}{Números de ponto flutuante}
+        Um inteiro, um ponto e pelo menos
+        um dígito após o ponto.
+
+        \centering
+        \texttt{INTEIRO . [0-9]+}
+    \end{block}
+
+\end{frame}
+
+\begin{frame}{Regras de desambiguação}
+
+    \begin{block}{R1 -- Casamento mais longo}
+        É selecionado o token de maior comprimento.
+
+        Exemplos: \texttt{>=}, \texttt{1.5}
+        e \texttt{sentinela}.
+    \end{block}
+
+    \begin{block}{R2 -- Prioridade no empate}
+        Quando dois tokens possuem o mesmo comprimento,
+        aplica-se a ordem de prioridade.
+
+        Exemplo: \texttt{se} é uma palavra-chave,
+        não um identificador.
+    \end{block}
+
+    \begin{block}{R3 -- Falha}
+        Quando nenhuma classe reconhece a entrada,
+        ocorre um erro léxico com indicação de
+        linha e coluna.
+    \end{block}
+
+\end{frame}
+
+\begin{frame}{Restrições da linguagem}
+
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{ll}
+            \hline
+            \textbf{Entrada} & \textbf{Motivo} \\
+            \hline
+            \texttt{007} & Zero à esquerda \\
+            \texttt{.5} e \texttt{5.} & Float incompleto \\
+            \texttt{!} & Operador isolado inválido \\
+            \texttt{-5} & Não é um token único \\
+            Identificador com acento & Fora do alfabeto \\
+            Strings e comentários & Fora do escopo \\
+            Chaves & Não fazem parte da linguagem \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \begin{alertblock}{Observação}
+        A entrada \texttt{-5} pode ser reconhecida
+        como dois tokens: o operador \texttt{-}
+        e o inteiro \texttt{5}.
+    \end{alertblock}
+
+\end{frame}
+
+% FUNDAMENTACAO
 \section{Fundamentação Teórica}
 
+\begin{frame}{O que é um analisador léxico?}
+
+    \begin{block}{Análise léxica}
+        Processo responsável por transformar uma
+        sequência de caracteres em uma sequência
+        de unidades chamadas tokens.
+    \end{block}
+
+    \vspace{0.4cm}
+
+    \centering
+
+    \begin{tikzpicture}[
+        node distance=0.8cm,
+        caixa/.style={
+            draw=azulmarinho,
+            rounded corners,
+            fill=cinzaclaro,
+            minimum height=1.1cm,
+            text width=3cm,
+            align=center
+        }
+    ]
+
+        \node[caixa] (entrada) {Código-fonte};
+        \node[caixa, right=of entrada] (scanner)
+            {Analisador léxico};
+        \node[caixa, right=of scanner] (saida)
+            {Lista de tokens};
+
+        \draw[-Stealth, thick] (entrada) -- (scanner);
+        \draw[-Stealth, thick] (scanner) -- (saida);
+
+    \end{tikzpicture}
+
+    \vspace{0.4cm}
+
+    Exemplo de entrada: \texttt{var taxa = 1.5;}
+
+\end{frame}
+
 \begin{frame}{Autômatos Finitos Determinísticos}
+
     \begin{block}{Definição formal}
         Um AFD é representado pela quíntupla:
         \[
@@ -100,62 +271,181 @@
     \end{block}
 
     \begin{itemize}
-        \item $Q$: conjunto de estados.
+        \item $Q$: conjunto finito de estados.
         \item $\Sigma$: alfabeto de entrada.
         \item $\delta$: função de transição.
         \item $q_0$: estado inicial.
         \item $F$: conjunto de estados finais.
     \end{itemize}
+
+    \[
+        \delta: Q \times \Sigma \rightarrow Q
+    \]
+
 \end{frame}
 
-% Diagramas
+\begin{frame}{Dimensionamento dos autômatos}
+
+    \begin{table}
+        \centering
+        \begin{tabular}{lrrr}
+            \hline
+            \textbf{Classe} &
+            \textbf{Estados} &
+            \textbf{Símbolos} &
+            \textbf{Transições} \\
+            \hline
+            Palavra-chave & 13 & 10 & 130 \\
+            Identificador & 3 & 63 & 189 \\
+            Inteiro & 4 & 10 & 40 \\
+            Float & 6 & 11 & 66 \\
+            Operador & 15 & 9 & 135 \\
+            Delimitador & 6 & 4 & 24 \\
+            \hline
+            \textbf{Total} & \textbf{47} &
+            -- & \textbf{584} \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \begin{block}{Função de transição total}
+        Cada par de estado e símbolo possui uma
+        transição definida. O estado de erro $q_d$
+        garante essa propriedade.
+    \end{block}
+
+\end{frame}
+
+% DIAGRAMAS
 \section{Diagramas dos AFDs}
 
 \begin{frame}{Diagramas dos Autômatos}
-    % Integrar os arquivos TikZ da equipe.
+
+    % Integrar os arquivos TikZ oficiais da equipe.
     Conteúdo em desenvolvimento.
+
 \end{frame}
 
-% Minimizacao
+% MINIMIZACAO
 \section{Minimização}
 
 \begin{frame}{Minimização dos Autômatos}
-    % Inserir resultados da minimizacao.
-    Conteúdo em desenvolvimento.
+
+    \begin{block}{Objetivo}
+        Reduzir a quantidade de estados de um AFD
+        sem modificar a linguagem reconhecida.
+    \end{block}
+
+    \begin{enumerate}
+        \item Identificar estados inalcançáveis.
+        \item Identificar estados distinguíveis.
+        \item Agrupar estados equivalentes.
+        \item Construir o autômato reduzido.
+    \end{enumerate}
+
+    % Inserir resultados reais da minimizacao.
+
 \end{frame}
 
-% Implementacao
+% IMPLEMENTACAO
 \section{Implementação}
 
-\begin{frame}[fragile]{Implementação em Python}
-    % Inserir trechos do simulador.
-    Conteúdo em desenvolvimento.
+\begin{frame}[fragile]{Programa de exemplo}
+
+    \begin{lstlisting}[language={}]
+var sentinela = 0;
+var taxa = 1.5;
+
+se sentinela >= 10
+    var limite = (sentinela + 1) * 2;
+senao
+    var limite = 0;
+fim
+    \end{lstlisting}
+
+    \begin{block}{Resultado esperado}
+        O programa de exemplo produz 32 tokens
+        e exercita as regras de desambiguação.
+    \end{block}
+
 \end{frame}
 
-% Testes
+\begin{frame}{Implementação em Python}
+
+    \begin{itemize}
+        \item Seis autômatos para reconhecimento de tokens.
+        \item Scanner responsável por integrar os AFDs.
+        \item Aplicação do casamento mais longo.
+        \item Resolução de empates por prioridade.
+        \item Identificação de erros léxicos.
+    \end{itemize}
+
+    % Inserir trechos reais da implementacao.
+
+\end{frame}
+
+% TESTES
 \section{Testes e Resultados}
 
-\begin{frame}{Casos de Teste e Resultados}
-    % Inserir resultados dos testes.
-    Conteúdo em desenvolvimento.
+\begin{frame}{Casos de Teste}
+
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{lll}
+            \hline
+            \textbf{Entrada} &
+            \textbf{Resultado esperado} &
+            \textbf{Classe} \\
+            \hline
+            \texttt{se} & Aceito & Palavra-chave \\
+            \texttt{sentinela} & Aceito & Identificador \\
+            \texttt{125} & Aceito & Inteiro \\
+            \texttt{1.5} & Aceito & Float \\
+            \texttt{>=} & Aceito & Operador \\
+            \texttt{;} & Aceito & Delimitador \\
+            \texttt{007} & Rejeitado & -- \\
+            \texttt{.5} & Rejeitado & -- \\
+            \texttt{!} & Rejeitado & -- \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    % Inserir resultados reais da suite de testes.
+
 \end{frame}
 
-% Conclusao
+% CONCLUSAO
 \section{Conclusão}
 
 \begin{frame}{Conclusão}
-    % Inserir conclusoes finais do projeto.
-    Conteúdo em desenvolvimento.
+
+    \begin{itemize}
+        \item Aplicação prática dos conceitos de
+        linguagens formais.
+        \item Modelagem de classes de tokens por AFDs.
+        \item Integração entre teoria e programação.
+        \item Importância das regras de desambiguação
+        para a análise léxica.
+    \end{itemize}
+
+    % Revisar conclusao apos a validacao final.git status
+
 \end{frame}
 
-% Encerramento
+% ENCERRAMENTO
 \begin{frame}
     \centering
+
     \Huge\textbf{Obrigado!}
 
     \vspace{0.5cm}
 
     \large Perguntas?
+
+    \vspace{0.5cm}
+
+    \small Equipe TheCoruripeBoys
 \end{frame}
 
 \end{document}
