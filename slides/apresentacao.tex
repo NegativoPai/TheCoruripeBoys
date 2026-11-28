@@ -1,0 +1,161 @@
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Pacotes
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetikzlibrary{automata,positioning,arrows.meta}
+
+% Tema visual
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Paleta de cores
+\definecolor{azulmarinho}{HTML}{142B45}
+\definecolor{azulclaro}{HTML}{2878B5}
+\definecolor{cinzaclaro}{HTML}{F2F4F7}
+
+\setbeamercolor{structure}{fg=azulmarinho}
+\setbeamercolor{palette primary}{bg=azulmarinho,fg=white}
+\setbeamercolor{palette secondary}{bg=azulclaro,fg=white}
+\setbeamercolor{palette tertiary}{bg=azulmarinho,fg=white}
+\setbeamercolor{frametitle}{bg=azulmarinho,fg=white}
+\setbeamercolor{block title}{bg=azulmarinho,fg=white}
+\setbeamercolor{block body}{bg=cinzaclaro,fg=black}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{items}[circle]
+
+% Configuracao dos codigos Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{azulclaro}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    backgroundcolor=\color{cinzaclaro},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    showstringspaces=false,
+    frame=single
+}
+
+% Informacoes da apresentacao
+\title[Analisador Léxico]{Analisador Léxico utilizando Autômatos Finitos Determinísticos}
+\subtitle{Mini-Linguagem Coruripe}
+\author[TheCoruripeBoys]{Equipe TheCoruripeBoys}
+\institute{Ciência da Computação}
+\date{\today}
+
+\begin{document}
+
+% Slide 1 - Capa
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide 2 - Sumario
+\begin{frame}{Sumário}
+    \tableofcontents
+\end{frame}
+
+% Introducao
+\section{Introdução}
+
+\begin{frame}{Introdução e objetivos}
+    \begin{itemize}
+        \item Desenvolvimento de um analisador léxico.
+        \item Reconhecimento de tokens de uma mini-linguagem.
+        \item Utilização de Autômatos Finitos Determinísticos.
+        \item Implementação e validação em Python.
+    \end{itemize}
+\end{frame}
+
+% Mini-linguagem
+\section{Mini-Linguagem}
+
+\begin{frame}{A Mini-Linguagem Coruripe}
+    % Inserir regras oficiais da linguagem.
+    Conteúdo em desenvolvimento.
+\end{frame}
+
+% Fundamentacao
+\section{Fundamentação Teórica}
+
+\begin{frame}{Autômatos Finitos Determinísticos}
+    \begin{block}{Definição formal}
+        Um AFD é representado pela quíntupla:
+        \[
+            M = (Q,\Sigma,\delta,q_0,F)
+        \]
+    \end{block}
+
+    \begin{itemize}
+        \item $Q$: conjunto de estados.
+        \item $\Sigma$: alfabeto de entrada.
+        \item $\delta$: função de transição.
+        \item $q_0$: estado inicial.
+        \item $F$: conjunto de estados finais.
+    \end{itemize}
+\end{frame}
+
+% Diagramas
+\section{Diagramas dos AFDs}
+
+\begin{frame}{Diagramas dos Autômatos}
+    % Integrar os arquivos TikZ da equipe.
+    Conteúdo em desenvolvimento.
+\end{frame}
+
+% Minimizacao
+\section{Minimização}
+
+\begin{frame}{Minimização dos Autômatos}
+    % Inserir resultados da minimizacao.
+    Conteúdo em desenvolvimento.
+\end{frame}
+
+% Implementacao
+\section{Implementação}
+
+\begin{frame}[fragile]{Implementação em Python}
+    % Inserir trechos do simulador.
+    Conteúdo em desenvolvimento.
+\end{frame}
+
+% Testes
+\section{Testes e Resultados}
+
+\begin{frame}{Casos de Teste e Resultados}
+    % Inserir resultados dos testes.
+    Conteúdo em desenvolvimento.
+\end{frame}
+
+% Conclusao
+\section{Conclusão}
+
+\begin{frame}{Conclusão}
+    % Inserir conclusoes finais do projeto.
+    Conteúdo em desenvolvimento.
+\end{frame}
+
+% Encerramento
+\begin{frame}
+    \centering
+    \Huge\textbf{Obrigado!}
+
+    \vspace{0.5cm}
+
+    \large Perguntas?
+\end{frame}
+
+\end{document}
