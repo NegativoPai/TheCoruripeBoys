@@ -1,4 +1,3 @@
-
 \documentclass[aspectratio=169,11pt]{beamer}
 
 % Pacotes
@@ -199,7 +198,7 @@
             \hline
             \textbf{Entrada} & \textbf{Motivo} \\
             \hline
-            \texttt{007} & Zero à esquerda \\
+            \texttt{007} & Não é um inteiro único \\
             \texttt{.5} e \texttt{5.} & Float incompleto \\
             \texttt{!} & Operador isolado inválido \\
             \texttt{-5} & Não é um token único \\
@@ -211,9 +210,8 @@
     \end{table}
 
     \begin{alertblock}{Observação}
-        A entrada \texttt{-5} pode ser reconhecida
-        como dois tokens: o operador \texttt{-}
-        e o inteiro \texttt{5}.
+        O scanner reconhece \texttt{-5} como dois tokens
+        e \texttt{007} como três tokens inteiros.
     \end{alertblock}
 
 \end{frame}
@@ -357,7 +355,7 @@
 
     \textbf{Aceitos:} \texttt{0, 10, 125}
 
-    \textbf{Rejeitado:} \texttt{007}
+    \textbf{Rejeitado como token único:} \texttt{007}
 
 \end{frame}
 
@@ -404,7 +402,7 @@
             \end{block}
 
             \begin{itemize}
-                \item \texttt{+}, \texttt{-}, \texttt{*}
+                \item \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, \texttt{\%}
                 \item \texttt{=}, \texttt{==}
                 \item \texttt{<}, \texttt{<=}
                 \item \texttt{>}, \texttt{>=}
@@ -465,23 +463,60 @@
 
 % MINIMIZACAO
 \section{Minimização}
-
 \begin{frame}{Minimização dos Autômatos}
-
     \begin{block}{Objetivo}
-        Reduzir a quantidade de estados de um AFD
-        sem modificar a linguagem reconhecida.
+        Reduzir estados sem alterar a linguagem reconhecida.
     \end{block}
-
     \begin{enumerate}
-        \item Identificar estados inalcançáveis.
-        \item Identificar estados distinguíveis.
-        \item Agrupar estados equivalentes.
-        \item Construir o autômato reduzido.
+        \item Identificar estados alcançáveis.
+        \item Separar estados finais e não finais.
+        \item Refinar as partições até a estabilidade.
+        \item Fundir estados equivalentes.
     \end{enumerate}
+    \begin{alertblock}{Propriedade}
+        O AFD minimizado reconhece a mesma linguagem do original.
+    \end{alertblock}
+\end{frame}
 
-    % Inserir resultados reais da minimizacao.
+\begin{frame}{Resultados da Minimização}
+    \centering
+    \begin{tabular}{lrrr}
+        \hline
+        \textbf{Classe} & \textbf{Original} & \textbf{Mínimo} & \textbf{Redução} \\
+        \hline
+        Identificador & 3 & 3 & 0\% \\
+        Inteiro & 4 & 4 & 0\% \\
+        Float & 6 & 6 & 0\% \\
+        Delimitador & 6 & 3 & 50\% \\
+        Operador & 15 & 5 & 66,67\% \\
+        Palavra-chave & 13 & 11 & 15,38\% \\
+        \hline
+        \textbf{Total} & \textbf{47} & \textbf{32} & \textbf{31,91\%} \\
+        \hline
+    \end{tabular}
+    \vspace{0.4cm}
+    \begin{block}{Resultado}
+        Redução de 15 estados por fusão de estados equivalentes.
+        Nenhum estado inalcançável foi encontrado.
+    \end{block}
+\end{frame}
 
+\begin{frame}{Exemplo de Minimização}
+    \begin{block}{AFD de Delimitadores}
+        Os quatro estados finais são equivalentes.
+    \end{block}
+    \centering
+    \begin{tikzpicture}[->, >=Stealth, node distance=2.8cm,
+        every state/.style={minimum size=1cm}]
+        \node[state,initial] (q0) {$q_0$};
+        \node[state,accepting,right=of q0] (qf) {$q_f$};
+        \node[state,right=of qf] (qd) {$q_d$};
+        \path (q0) edge[above] node{\texttt{( ) , ;}} (qf)
+              (qf) edge[above] node{$\Sigma_d$} (qd)
+              (qd) edge[loop above] node{$\Sigma_d$} ();
+    \end{tikzpicture}
+    \[q_f = \{q_1,q_2,q_3,q_4\}\]
+    \textbf{Resultado:} redução de 6 para 3 estados.
 \end{frame}
 
 % IMPLEMENTACAO
@@ -500,74 +535,104 @@ senao
 fim
     \end{lstlisting}
 
-    \begin{block}{Resultado esperado}
-        O programa de exemplo produz 32 tokens
+    \begin{block}{Resultado da execução}
+        O programa de exemplo produziu 32 tokens
         e exercita as regras de desambiguação.
     \end{block}
 
 \end{frame}
 
 \begin{frame}{Implementação em Python}
-
+    \begin{block}{Organização do simulador}
+        Seis AFDs integrados por um scanner que aplica as regras R1, R2 e R3.
+    \end{block}
     \begin{itemize}
-        \item Seis autômatos para reconhecimento de tokens.
-        \item Scanner responsável por integrar os AFDs.
-        \item Aplicação do casamento mais longo.
-        \item Resolução de empates por prioridade.
-        \item Identificação de erros léxicos.
+        \item \texttt{automato.py}: estrutura dos AFDs.
+        \item \texttt{scanner.py}: reconhecimento dos tokens.
+        \item \texttt{main.py}: execução do analisador.
+        \item \texttt{minimizar.py}: minimização dos AFDs.
+        \item \texttt{testes/}: validação automatizada.
     \end{itemize}
+    \begin{block}{Saída}
+        Lexema, classe do token, linha e coluna.
+    \end{block}
+\end{frame}
 
-    % Inserir trechos reais da implementacao.
+\begin{frame}{Resultado da Análise Léxica}
+    \centering
+    \texttt{var sentinela = 0;}
+    \vspace{0.4cm}
 
+    \begin{tabular}{cllc}
+        \hline
+        \textbf{Nº} & \textbf{Lexema} & \textbf{Classe} & \textbf{Posição} \\
+        \hline
+        1 & var & PALAVRA\_CHAVE & 1:1 \\
+        2 & sentinela & IDENTIFICADOR & 1:5 \\
+        3 & = & OPERADOR & 1:15 \\
+        4 & 0 & INTEIRO & 1:17 \\
+        5 & ; & DELIMITADOR & 1:18 \\
+        \hline
+    \end{tabular}
+    \vspace{0.4cm}
+    \begin{block}{Resultado}
+        Os cinco primeiros tokens da saída real. O programa completo gerou 32 tokens.
+    \end{block}
 \end{frame}
 
 % TESTES
 \section{Testes e Resultados}
 
-\begin{frame}{Casos de Teste}
+\begin{frame}{Testes Automatizados}
+    \centering
+    \begin{tabular}{lc}
+        \hline
+        \textbf{Categoria} & \textbf{Aprovados} \\
+        \hline
+        Validação das tuplas & 24/24 \\
+        Identificadores & 13/13 \\
+        Inteiros & 14/14 \\
+        Floats & 15/15 \\
+        Palavras-chave & 14/14 \\
+        Operadores & 17/17 \\
+        Delimitadores & 9/9 \\
+        Scanner & 19/19 \\
+        \hline
+        \textbf{Total} & \textbf{125/125} \\
+        \hline
+    \end{tabular}
+    \vspace{0.3cm}
 
-    \begin{table}
-        \centering
-        \small
-        \begin{tabular}{lll}
-            \hline
-            \textbf{Entrada} &
-            \textbf{Resultado esperado} &
-            \textbf{Classe} \\
-            \hline
-            \texttt{se} & Aceito & Palavra-chave \\
-            \texttt{sentinela} & Aceito & Identificador \\
-            \texttt{125} & Aceito & Inteiro \\
-            \texttt{1.5} & Aceito & Float \\
-            \texttt{>=} & Aceito & Operador \\
-            \texttt{;} & Aceito & Delimitador \\
-            \texttt{007} & Rejeitado & -- \\
-            \texttt{.5} & Rejeitado & -- \\
-            \texttt{!} & Rejeitado & -- \\
-            \hline
-        \end{tabular}
-    \end{table}
+    {\Large\textcolor{green!50!black}{\textbf{100\% de aprovação}}}
+\end{frame}
 
-    % Inserir resultados reais da suite de testes.
-
+\begin{frame}{Validação das Regras Léxicas}
+    \begin{itemize}
+        \item \textbf{R1 -- Casamento mais longo:} \texttt{sentinela} é um identificador único.
+        \item \textbf{R2 -- Prioridade:} \texttt{se} é uma palavra-chave.
+        \item \textbf{R3 -- Erro léxico:} \texttt{!} isolado gera erro.
+        \item \texttt{1.5} é reconhecido como float.
+        \item \texttt{-5} gera dois tokens.
+        \item \texttt{007} gera três tokens inteiros.
+    \end{itemize}
+    \begin{block}{Resultado}
+        Todos os 19 testes do scanner foram aprovados.
+    \end{block}
 \end{frame}
 
 % CONCLUSAO
 \section{Conclusão}
-
 \begin{frame}{Conclusão}
-
     \begin{itemize}
-        \item Aplicação prática dos conceitos de
-        linguagens formais.
-        \item Modelagem de classes de tokens por AFDs.
-        \item Integração entre teoria e programação.
-        \item Importância das regras de desambiguação
-        para a análise léxica.
+        \item Definição da mini-linguagem Coruripe.
+        \item Construção formal de seis AFDs.
+        \item Implementação de um analisador léxico em Python.
+        \item Redução de 47 para 32 estados (31,91\%).
+        \item Aprovação de todos os 125 testes.
     \end{itemize}
-
-    % Revisar conclusao apos a validacao final.git status
-
+    \begin{block}{Considerações finais}
+        O projeto demonstra a aplicação prática da teoria dos autômatos finitos na análise léxica.
+    \end{block}
 \end{frame}
 
 % ENCERRAMENTO
