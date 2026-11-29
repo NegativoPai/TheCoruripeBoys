@@ -9,6 +9,7 @@
 \usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{tikz}
+\usepackage{standalone}
 \usepackage{listings}
 \usepackage{xcolor}
 
@@ -316,13 +317,149 @@
 
 \end{frame}
 
+
 % DIAGRAMAS
 \section{Diagramas dos AFDs}
 
-\begin{frame}{Diagramas dos Autômatos}
+% Identificadores
+\begin{frame}{AFD de Identificadores}
 
-    % Integrar os arquivos TikZ oficiais da equipe.
-    Conteúdo em desenvolvimento.
+    \centering
+
+    \resizebox{!}{0.48\textheight}{
+        \input{diagramas/afd_identificadores.tex}
+    }
+
+    \begin{block}{Reconhecimento}
+        Inicia com letra ou sublinhado, seguido
+        de letras, dígitos ou sublinhados.
+    \end{block}
+
+    \textbf{Aceitos:} \texttt{taxa, x1, \_valor}
+
+    \textbf{Rejeitado:} \texttt{1valor}
+
+\end{frame}
+
+% Inteiros
+\begin{frame}{AFD de Números Inteiros}
+
+    \centering
+
+    \resizebox{!}{0.48\textheight}{
+        \input{diagramas/afd_inteiros.tex}
+    }
+
+    \begin{block}{Reconhecimento}
+        Reconhece o zero isolado ou sequências
+        numéricas iniciadas por dígitos de 1 a 9.
+    \end{block}
+
+    \textbf{Aceitos:} \texttt{0, 10, 125}
+
+    \textbf{Rejeitado:} \texttt{007}
+
+\end{frame}
+
+% Floats
+\begin{frame}{AFD de Números de Ponto Flutuante}
+
+    \centering
+
+    \resizebox{!}{0.48\textheight}{
+        \input{diagramas/afd_floats.tex}
+    }
+
+    \begin{block}{Reconhecimento}
+        Exige uma parte inteira, um ponto decimal
+        e pelo menos um dígito após o ponto.
+    \end{block}
+
+    \textbf{Aceitos:} \texttt{1.5, 0.8, 3.14}
+
+    \textbf{Rejeitados:} \texttt{.5, 5., 01.5}
+
+\end{frame}
+
+% Operadores
+\begin{frame}{AFD de Operadores}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.55\textwidth}
+
+            \centering
+
+            \resizebox{!}{0.78\textheight}{
+                \input{diagramas/afd_operadores.tex}
+            }
+
+        \end{column}
+
+        \begin{column}{0.42\textwidth}
+
+            \begin{block}{Reconhecimento}
+                Operadores formados por um
+                ou dois caracteres.
+            \end{block}
+
+            \begin{itemize}
+                \item \texttt{+}, \texttt{-}, \texttt{*}
+                \item \texttt{=}, \texttt{==}
+                \item \texttt{<}, \texttt{<=}
+                \item \texttt{>}, \texttt{>=}
+                \item \texttt{!=}
+            \end{itemize}
+
+            \begin{alertblock}{Restrição}
+                O símbolo \texttt{!} isolado
+                não é aceito.
+            \end{alertblock}
+
+            {\scriptsize Estado de erro e suas
+            transições omitidos no diagrama.}
+
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+% Delimitadores
+\begin{frame}{AFD de Delimitadores}
+
+    \centering
+
+    \resizebox{!}{0.48\textheight}{
+        \input{diagramas/afd_delimitadores.tex}
+    }
+
+    \begin{block}{Reconhecimento}
+        Reconhece os quatro delimitadores
+        definidos na mini-linguagem.
+    \end{block}
+
+    \textbf{Aceitos:} \texttt{( ) ; ,}
+
+\end{frame}
+
+% Palavras-chave
+\begin{frame}{AFD de Palavras-chave}
+
+    \begin{block}{Palavras reservadas}
+        \centering
+        \texttt{se, senao, var, fim}
+    \end{block}
+
+    \begin{itemize}
+        \item Estrutura baseada em uma trie.
+        \item 13 estados na definição original.
+        \item Compartilhamento de prefixos.
+        \item Diferenciação entre letras maiúsculas
+              e minúsculas.
+    \end{itemize}
+
+    % TODO: integrar o diagrama oficial da equipe.
 
 \end{frame}
 
