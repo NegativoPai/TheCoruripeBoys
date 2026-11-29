@@ -1,0 +1,677 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Pacotes
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{standalone}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetikzlibrary{automata,positioning,arrows.meta}
+
+% Tema visual
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Paleta de cores
+\definecolor{azulmarinho}{HTML}{142B45}
+\definecolor{azulclaro}{HTML}{2878B5}
+\definecolor{cinzaclaro}{HTML}{F2F4F7}
+
+\setbeamercolor{structure}{fg=azulmarinho}
+\setbeamercolor{palette primary}{bg=azulmarinho,fg=white}
+\setbeamercolor{palette secondary}{bg=azulclaro,fg=white}
+\setbeamercolor{palette tertiary}{bg=azulmarinho,fg=white}
+\setbeamercolor{frametitle}{bg=azulmarinho,fg=white}
+\setbeamercolor{block title}{bg=azulmarinho,fg=white}
+\setbeamercolor{block body}{bg=cinzaclaro,fg=black}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.7ex,dp=1.2ex,center]{palette primary}\scriptsize TheCoruripeBoys\end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.48\paperwidth,ht=2.7ex,dp=1.2ex,center]{palette secondary}\scriptsize Analisador Léxico\end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.18\paperwidth,ht=2.7ex,dp=1.2ex,center]{palette tertiary}\scriptsize\insertframenumber/\inserttotalframenumber\end{beamercolorbox}%
+  }%
+}
+\setbeamertemplate{items}[circle]
+
+% Configuracao dos codigos Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{azulclaro}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    backgroundcolor=\color{cinzaclaro},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    showstringspaces=false,
+    frame=single
+}
+
+
+% Informacoes da apresentacao
+\title[Analisador Léxico]{Analisador Léxico utilizando Autômatos Finitos Determinísticos}
+\subtitle{Mini-Linguagem Coruripe}
+
+\author[TheCoruripeBoys]{
+    João Manoel da Silva Santos \\
+    William Ângelo Ribeiro Santos \\
+    Ivan Pedro Batista dos Santos \\
+    Thallys Deryck Azevedo da Silva \\
+    Edison Campos Cavalcante \\
+    José Gustavo Tenório Guimarães
+}
+
+\institute[CC -- 6º período]{
+    Ciência da Computação -- 6º Período \\
+    Linguagens Formais e Autômatos Finitos
+}
+
+\date{\today}
+
+\begin{document}
+
+% CAPA
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% SUMARIO
+\begin{frame}{Sumário}
+    \tableofcontents
+\end{frame}
+
+% INTRODUCAO
+\section{Introdução}
+
+\begin{frame}{Introdução e objetivos}
+
+    \begin{block}{Proposta do projeto}
+        Desenvolver um analisador léxico para a
+        mini-linguagem Coruripe utilizando Autômatos
+        Finitos Determinísticos (AFDs).
+    \end{block}
+
+    \begin{itemize}
+        \item Definir as regras léxicas da linguagem.
+        \item Modelar seis classes de tokens por meio de AFDs.
+        \item Aplicar técnicas de minimização.
+        \item Implementar um scanner em Python.
+        \item Validar o funcionamento por meio de testes.
+    \end{itemize}
+
+\end{frame}
+
+% MINI-LINGUAGEM
+\section{Mini-Linguagem}
+
+\begin{frame}{A Mini-Linguagem Coruripe}
+
+    A linguagem foi desenvolvida para demonstrar,
+    na prática, os conceitos de análise léxica
+    e autômatos finitos.
+
+    \vspace{0.3cm}
+
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{ll}
+            \hline
+            \textbf{Classe de token} & \textbf{Exemplos} \\
+            \hline
+            Palavra-chave & \texttt{se, senao, var, fim} \\
+            Identificador & \texttt{sentinela, taxa, x1} \\
+            Inteiro & \texttt{0, 10, 125} \\
+            Float & \texttt{1.5, 3.14, 0.8} \\
+            Operador & \texttt{+, -, *, ==, >=} \\
+            Delimitador & \texttt{( ) ; ,} \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \begin{block}{Alfabeto}
+        77 símbolos, além dos espaços, tabulações
+        e quebras de linha.
+    \end{block}
+
+\end{frame}
+
+\begin{frame}{Regras de formação dos tokens}
+
+    \begin{block}{Identificadores}
+        Iniciam com uma letra ou sublinhado,
+        seguidos de letras, dígitos ou sublinhados.
+        Não são permitidos acentos ou cedilha.
+    \end{block}
+
+    \begin{block}{Números inteiros}
+        Zero ou um dígito de 1 a 9 seguido
+        de zero ou mais dígitos.
+
+        \centering
+        \texttt{0 | [1-9][0-9]*}
+    \end{block}
+
+    \begin{block}{Números de ponto flutuante}
+        Um inteiro, um ponto e pelo menos
+        um dígito após o ponto.
+
+        \centering
+        \texttt{INTEIRO . [0-9]+}
+    \end{block}
+
+\end{frame}
+
+\begin{frame}{Regras de desambiguação}
+
+    \begin{block}{R1 -- Casamento mais longo}
+        É selecionado o token de maior comprimento.
+
+        Exemplos: \texttt{>=}, \texttt{1.5}
+        e \texttt{sentinela}.
+    \end{block}
+
+    \begin{block}{R2 -- Prioridade no empate}
+        Quando dois tokens possuem o mesmo comprimento,
+        aplica-se a ordem de prioridade.
+
+        \par\small Palavra-chave $>$ Identificador $>$ Float $>$ Inteiro
+        $>$ Operador $>$ Delimitador.
+    \end{block}
+
+    \begin{block}{R3 -- Falha}
+        Quando nenhuma classe reconhece a entrada,
+        ocorre um erro léxico com indicação de
+        linha e coluna.
+    \end{block}
+
+\end{frame}
+
+\begin{frame}{Restrições da linguagem}
+
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{ll}
+            \hline
+            \textbf{Entrada} & \textbf{Motivo} \\
+            \hline
+            \texttt{007} & Não é um inteiro único \\
+            \texttt{.5} e \texttt{5.} & Float incompleto \\
+            \texttt{!} & Operador isolado inválido \\
+            \texttt{-5} & Não é um token único \\
+            Identificador com acento & Fora do alfabeto \\
+            Strings e comentários & Fora do escopo \\
+            Chaves & Não fazem parte da linguagem \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \begin{alertblock}{Observação}
+        O scanner reconhece \texttt{-5} como dois tokens
+        e \texttt{007} como três tokens inteiros.
+    \end{alertblock}
+
+\end{frame}
+
+% FUNDAMENTACAO
+\section{Fundamentação Teórica}
+
+\begin{frame}{O que é um analisador léxico?}
+
+    \begin{block}{Análise léxica}
+        Processo responsável por transformar uma
+        sequência de caracteres em uma sequência
+        de unidades chamadas tokens.
+    \end{block}
+
+    \vspace{0.4cm}
+
+    \centering
+
+    \begin{tikzpicture}[
+        node distance=0.8cm,
+        caixa/.style={
+            draw=azulmarinho,
+            rounded corners,
+            fill=cinzaclaro,
+            minimum height=1.1cm,
+            text width=3cm,
+            align=center
+        }
+    ]
+
+        \node[caixa] (entrada) {Código-fonte};
+        \node[caixa, right=of entrada] (scanner)
+            {Analisador léxico};
+        \node[caixa, right=of scanner] (saida)
+            {Lista de tokens};
+
+        \draw[-Stealth, thick] (entrada) -- (scanner);
+        \draw[-Stealth, thick] (scanner) -- (saida);
+
+    \end{tikzpicture}
+
+    \vspace{0.4cm}
+
+    Exemplo de entrada: \texttt{var taxa = 1.5;}
+
+\end{frame}
+
+\begin{frame}{Autômatos Finitos Determinísticos}
+
+    \begin{block}{Definição formal}
+        Um AFD é representado pela quíntupla:
+        \[
+            M = (Q,\Sigma,\delta,q_0,F)
+        \]
+    \end{block}
+
+    \begin{itemize}
+        \item $Q$: conjunto finito de estados.
+        \item $\Sigma$: alfabeto de entrada.
+        \item $\delta$: função de transição.
+        \item $q_0$: estado inicial.
+        \item $F$: conjunto de estados finais.
+    \end{itemize}
+
+    \[
+        \delta: Q \times \Sigma \rightarrow Q
+    \]
+
+\end{frame}
+
+\begin{frame}{Dimensionamento dos autômatos}
+
+    \begin{table}
+        \centering
+        \begin{tabular}{lrrr}
+            \hline
+            \textbf{Classe} &
+            \textbf{Estados} &
+            \textbf{Símbolos} &
+            \textbf{Transições} \\
+            \hline
+            Palavra-chave & 13 & 10 & 130 \\
+            Identificador & 3 & 63 & 189 \\
+            Inteiro & 4 & 10 & 40 \\
+            Float & 6 & 11 & 66 \\
+            Operador & 15 & 9 & 135 \\
+            Delimitador & 6 & 4 & 24 \\
+            \hline
+            \textbf{Total} & \textbf{47} &
+            -- & \textbf{584} \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \begin{block}{Função de transição total}
+        Cada par de estado e símbolo possui uma
+        transição definida. O estado de erro $q_d$
+        garante essa propriedade.
+    \end{block}
+
+\end{frame}
+
+
+% DIAGRAMAS
+\section{Diagramas dos AFDs}
+% Nos diagramas, transições não desenhadas levam ao estado de erro.
+
+% Identificadores
+\begin{frame}{AFD de Identificadores}
+
+    \centering
+
+    \resizebox{!}{0.52\textheight}{
+        \input{diagramas/afd_identificadores.tex}
+    }
+
+    \begin{block}{Reconhecimento}
+        Inicia com letra ou sublinhado, seguido
+        de letras, dígitos ou sublinhados.
+    \end{block}
+
+    \textbf{Aceitos:} \texttt{taxa, x1, \_valor}
+
+    \textbf{Rejeitado como token único:} \texttt{1valor}
+
+\end{frame}
+
+% Inteiros
+\begin{frame}{AFD de Números Inteiros}
+
+    \centering
+
+    \resizebox{!}{0.52\textheight}{
+        \input{diagramas/afd_inteiros.tex}
+    }
+
+    \begin{block}{Reconhecimento}
+        Reconhece o zero isolado ou sequências
+        numéricas iniciadas por dígitos de 1 a 9.
+    \end{block}
+
+    \textbf{Aceitos:} \texttt{0, 10, 125}
+
+    \textbf{Rejeitado como token único:} \texttt{007}
+
+\end{frame}
+
+% Floats
+\begin{frame}{AFD de Números de Ponto Flutuante}
+
+    \centering
+
+    \resizebox{!}{0.52\textheight}{
+        \input{diagramas/afd_floats.tex}
+    }
+
+    \begin{block}{Reconhecimento}
+        Exige uma parte inteira, um ponto decimal
+        e pelo menos um dígito após o ponto.
+    \end{block}
+
+    \textbf{Aceitos:} \texttt{1.5, 0.8, 3.14}
+
+    \textbf{Rejeitados como token único:} \texttt{.5, 5., 01.5}
+
+\end{frame}
+
+% Operadores
+\begin{frame}{AFD de Operadores}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.55\textwidth}
+
+            \centering
+
+            \resizebox{!}{0.78\textheight}{
+                \input{diagramas/afd_operadores.tex}
+            }
+
+        \end{column}
+
+        \begin{column}{0.42\textwidth}
+
+            \begin{block}{Reconhecimento}
+                Operadores formados por um
+                ou dois caracteres.
+            \end{block}
+
+            \begin{itemize}
+                \item \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, \texttt{\%}
+                \item \texttt{=}, \texttt{==}
+                \item \texttt{<}, \texttt{<=}
+                \item \texttt{>}, \texttt{>=}
+                \item \texttt{!=}
+            \end{itemize}
+
+            \begin{alertblock}{Restrição}
+                O símbolo \texttt{!} isolado
+                não é aceito.
+            \end{alertblock}
+
+            {\scriptsize Estado de erro e demais transições omitidos.
+            }
+
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+% Delimitadores
+\begin{frame}{AFD de Delimitadores}
+
+    \centering
+
+    \resizebox{!}{0.52\textheight}{
+        \input{diagramas/afd_delimitadores.tex}
+    }
+
+    \begin{block}{Reconhecimento}
+        Reconhece os quatro delimitadores
+        definidos na mini-linguagem.
+    \end{block}
+
+    \textbf{Aceitos:} \texttt{( ) ; ,}
+
+\end{frame}
+
+% Palavras-chave
+\begin{frame}{AFD de Palavras-chave}
+    \centering
+    \resizebox{0.92\textwidth}{!}{%
+    \begin{tikzpicture}[>=Stealth,->,every state/.style={minimum size=8mm},font=\small]
+      \node[state,initial] (ini) at (0,0) {$q_0$};
+      \node[state] (s) at (2,1.6) {s};
+      \node[state,accepting] (se) at (4,1.6) {se};
+      \node[state] (sen) at (6,1.6) {sen};
+      \node[state] (sena) at (8,1.6) {sena};
+      \node[state,accepting] (senao) at (10,1.6) {senao};
+      \node[state] (v) at (2,0) {v};
+      \node[state] (va) at (4,0) {va};
+      \node[state,accepting] (var) at (6,0) {var};
+      \node[state] (f) at (2,-1.6) {f};
+      \node[state] (fi) at (4,-1.6) {fi};
+      \node[state,accepting] (fim) at (6,-1.6) {fim};
+      \node[state] (qd) at (10,-1.6) {$q_d$};
+      \path (ini) edge node[above] {s} (s)
+      (s) edge node[above] {e} (se)
+      (se) edge node[above] {n} (sen)
+      (sen) edge node[above] {a} (sena)
+      (sena) edge node[above] {o} (senao)
+      (ini) edge node[above] {v} (v)
+      (v) edge node[above] {a} (va)
+      (va) edge node[above] {r} (var)
+      (ini) edge node[below] {f} (f)
+      (f) edge node[above] {i} (fi)
+      (fi) edge node[above] {m} (fim)
+      (qd) edge[loop right] node {$\Sigma$} (qd);
+    \end{tikzpicture}}
+    \par\smallskip
+    \small 13 estados; os rótulos representam prefixos.
+    Transições omitidas, dentro do alfabeto, levam a $q_d$.
+    \par\scriptsize Diagrama didático baseado nas quatro palavras reservadas.
+\end{frame}
+
+% MINIMIZACAO
+\section{Minimização}
+\begin{frame}{Minimização dos Autômatos}
+    \begin{block}{Objetivo}
+        Reduzir estados sem alterar a linguagem reconhecida.
+    \end{block}
+    \begin{enumerate}
+        \item Identificar estados alcançáveis.
+        \item Separar estados finais e não finais.
+        \item Refinar as partições até a estabilidade.
+        \item Fundir estados equivalentes.
+    \end{enumerate}
+    \begin{alertblock}{Propriedade}
+        O AFD minimizado reconhece a mesma linguagem do original.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Resultados da Minimização}
+    \centering
+    \begin{tabular}{lrrr}
+        \hline
+        \textbf{Classe} & \textbf{Original} & \textbf{Mínimo} & \textbf{Redução} \\
+        \hline
+        Identificador & 3 & 3 & 0\% \\
+        Inteiro & 4 & 4 & 0\% \\
+        Float & 6 & 6 & 0\% \\
+        Delimitador & 6 & 3 & 50\% \\
+        Operador & 15 & 5 & 66,67\% \\
+        Palavra-chave & 13 & 11 & 15,38\% \\
+        \hline
+        \textbf{Total} & \textbf{47} & \textbf{32} & \textbf{31,91\%} \\
+        \hline
+    \end{tabular}
+    \vspace{0.4cm}
+    \begin{block}{Resultado}
+        Redução de 15 estados por fusão de estados equivalentes.
+        Nenhum estado inalcançável foi encontrado.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Exemplo de Minimização}
+    \begin{block}{AFD de Delimitadores}
+        Os quatro estados finais são equivalentes.
+    \end{block}
+    \centering
+    \begin{tikzpicture}[->, >=Stealth, node distance=2.8cm,
+        every state/.style={minimum size=1cm}]
+        \node[state,initial] (q0) {$q_0$};
+        \node[state,accepting,right=of q0] (qf) {$q_f$};
+        \node[state,right=of qf] (qd) {$q_d$};
+        \path (q0) edge[above] node{\texttt{( ) , ;}} (qf)
+              (qf) edge[above] node{$\Sigma_d$} (qd)
+              (qd) edge[loop above] node{$\Sigma_d$} ();
+    \end{tikzpicture}
+    \[q_f = \{q_1,q_2,q_3,q_4\}\]
+    \textbf{Resultado:} redução de 6 para 3 estados.
+\end{frame}
+
+% IMPLEMENTACAO
+\section{Implementação}
+
+\begin{frame}[fragile]{Programa de exemplo}
+
+    \begin{lstlisting}[language={}]
+var sentinela = 0;
+var taxa = 1.5;
+se sentinela >= 10
+  var limite = (sentinela + 1) * 2;
+senao
+  var limite = 0;
+fim
+    \end{lstlisting}
+
+    \begin{block}{Resultado da execução}
+        O programa de exemplo produziu 32 tokens
+        e exercita as regras de desambiguação.
+    \end{block}
+
+\end{frame}
+
+\begin{frame}{Implementação em Python}
+    \begin{block}{Organização do simulador}
+        Seis AFDs integrados por um scanner que aplica as regras R1, R2 e R3.
+    \end{block}
+    \begin{itemize}
+        \item \texttt{automato.py}: estrutura dos AFDs.
+        \item \texttt{scanner.py}: reconhecimento dos tokens.
+        \item \texttt{main.py}: execução do analisador.
+        \item \texttt{minimizar.py}: minimização dos AFDs.
+        \item \texttt{testes/}: validação automatizada.
+    \end{itemize}
+    \begin{block}{Saída}
+        Lexema, classe do token, linha e coluna.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Resultado da Análise Léxica}
+    \centering
+    \texttt{var sentinela = 0;}
+    \vspace{0.4cm}
+
+    \begin{tabular}{cllc}
+        \hline
+        \textbf{Nº} & \textbf{Lexema} & \textbf{Classe} & \textbf{Posição} \\
+        \hline
+        1 & var & PALAVRA\_CHAVE & 1:1 \\
+        2 & sentinela & IDENTIFICADOR & 1:5 \\
+        3 & = & OPERADOR & 1:15 \\
+        4 & 0 & INTEIRO & 1:17 \\
+        5 & ; & DELIMITADOR & 1:18 \\
+        \hline
+    \end{tabular}
+    \vspace{0.4cm}
+    \begin{block}{Resultado}
+        Os cinco primeiros tokens da saída real. O programa completo gerou 32 tokens.
+    \end{block}
+\end{frame}
+
+% TESTES
+\section{Testes e Resultados}
+
+\begin{frame}{Testes Automatizados}
+    \centering
+    \begin{tabular}{lc}
+        \hline
+        \textbf{Categoria} & \textbf{Aprovados} \\
+        \hline
+        Validação das tuplas & 24/24 \\
+        Identificadores & 13/13 \\
+        Inteiros & 14/14 \\
+        Floats & 15/15 \\
+        Palavras-chave & 14/14 \\
+        Operadores & 17/17 \\
+        Delimitadores & 9/9 \\
+        Scanner & 19/19 \\
+        \hline
+        \textbf{Total} & \textbf{125/125} \\
+        \hline
+    \end{tabular}
+    \vspace{0.3cm}
+
+    {\Large\textcolor{green!50!black}{\textbf{100\% de aprovação}}}
+\end{frame}
+
+\begin{frame}{Validação das Regras Léxicas}
+    \begin{itemize}
+        \item \textbf{R1 -- Casamento mais longo:} \texttt{sentinela} é um identificador único.
+        \item \textbf{R2 -- Prioridade:} \texttt{se} é uma palavra-chave.
+        \item \textbf{R3 -- Erro léxico:} \texttt{!} isolado gera erro.
+        \item \texttt{1.5} é reconhecido como float.
+        \item \texttt{-5} gera dois tokens.
+        \item \texttt{007} gera três tokens inteiros.
+    \end{itemize}
+    \begin{block}{Resultado}
+        Todos os 19 testes do scanner foram aprovados.
+    \end{block}
+\end{frame}
+
+% CONCLUSAO
+\section{Conclusão}
+\begin{frame}{Conclusão}
+    \begin{itemize}
+        \item Definição da mini-linguagem Coruripe.
+        \item Construção formal de seis AFDs.
+        \item Implementação de um analisador léxico em Python.
+        \item Redução de 47 para 32 estados (31,91\%).
+        \item Aprovação de todos os 125 testes.
+    \end{itemize}
+    \begin{block}{Considerações finais}
+        O projeto demonstra a aplicação prática da teoria dos autômatos finitos na análise léxica.
+    \end{block}
+\end{frame}
+
+% ENCERRAMENTO
+\begin{frame}
+    \centering
+
+    \Huge\textbf{Obrigado!}
+
+    \vspace{0.5cm}
+
+    \large Perguntas?
+
+    \vspace{0.5cm}
+
+    \small Equipe TheCoruripeBoys
+\end{frame}
+
+\end{document}

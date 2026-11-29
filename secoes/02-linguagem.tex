@@ -1,0 +1,206 @@
+
+\section{A Mini-Linguagem}
+\label{sec:linguagem}
+
+A mini-linguagem Coruripe foi desenvolvida com o objetivo
+de aplicar os conceitos de linguagens formais, autômatos
+finitos determinísticos e análise léxica. Sua especificação
+foi definida de maneira a permitir o reconhecimento de
+diferentes classes de tokens, mantendo uma estrutura
+simples e adequada à proposta do trabalho.
+
+A linguagem possui seis classes de tokens: palavras-chave,
+identificadores, números inteiros, números de ponto
+flutuante, operadores e delimitadores. Cada classe é
+reconhecida por um autômato finito determinístico.
+
+\subsection{Palavras-chave}
+
+A linguagem possui quatro palavras reservadas:
+
+\begin{center}
+    \texttt{se, senao, var, fim}
+\end{center}
+
+Todas são escritas com letras minúsculas e sem acentuação.
+A linguagem diferencia letras maiúsculas de minúsculas,
+de modo que cadeias como \texttt{SE} e \texttt{Se}
+são reconhecidas como identificadores.
+
+A escolha das palavras \texttt{se} e \texttt{senao}
+permite explorar o compartilhamento de prefixos na
+construção e na minimização dos autômatos.
+
+\subsection{Identificadores}
+
+Os identificadores devem começar com uma letra ASCII,
+maiúscula ou minúscula, ou com o caractere sublinhado.
+Os caracteres seguintes podem ser letras ASCII,
+dígitos ou sublinhados.
+
+A expressão regular correspondente é:
+
+\begin{center}
+    \texttt{[a-zA-Z\_][a-zA-Z0-9\_]*}
+\end{center}
+
+Não são permitidos caracteres acentuados ou cedilha.
+São exemplos de identificadores válidos
+\texttt{sentinela}, \texttt{taxa}, \texttt{x1}
+e \texttt{\_contador}.
+
+\subsection{Números inteiros e de ponto flutuante}
+
+Os números inteiros são representados pelo dígito
+zero ou por uma sequência de dígitos iniciada por
+um valor entre 1 e 9. A expressão regular que
+representa essa classe é:
+
+\begin{center}
+    \texttt{0|[1-9][0-9]*}
+\end{center}
+
+Os números de ponto flutuante, denominados floats,
+são compostos por um inteiro, seguido de um ponto
+decimal e de pelo menos um dígito.
+
+\begin{center}
+    \texttt{(0|[1-9][0-9]*)\textbackslash.[0-9]+}
+\end{center}
+
+Os autômatos numéricos não aceitam zeros à esquerda
+em um mesmo literal, nem números decimais sem
+dígitos antes ou depois do ponto. Dessa forma,
+cadeias como \texttt{007}, \texttt{.5} e
+\texttt{5.} não são reconhecidas como um único
+token numérico válido.
+
+Entretanto, é importante distinguir o reconhecimento
+isolado de um autômato do funcionamento do scanner.
+Ao analisar a entrada \texttt{007}, o scanner
+aplica a regra de casamento mais longo e produz
+três tokens inteiros: \texttt{0}, \texttt{0}
+e \texttt{7}.
+
+Os sinais positivo e negativo não fazem parte dos
+literais numéricos. Por exemplo, a entrada
+\texttt{-5} é reconhecida como dois tokens:
+o operador \texttt{-} e o inteiro \texttt{5}.
+
+\subsection{Operadores e delimitadores}
+
+A linguagem possui doze operadores:
+
+\begin{center}
+    \texttt{+ - * / \% = == != < <= > >=}
+\end{center}
+
+A existência de operadores com um ou dois
+caracteres exige a utilização da regra de
+casamento mais longo durante a análise léxica.
+
+O símbolo \texttt{!} não é reconhecido
+isoladamente, sendo válido apenas como parte
+do operador \texttt{!=}.
+
+Os quatro delimitadores definidos são:
+
+\begin{center}
+    \texttt{( ) ; ,}
+\end{center}
+
+A linguagem não utiliza chaves para delimitar
+blocos. No programa de exemplo, o encerramento
+do bloco condicional é representado pela
+palavra-chave \texttt{fim}.
+
+\subsection{Regras de desambiguação}
+
+Durante a análise léxica, diferentes classes de
+tokens podem reconhecer cadeias a partir de uma
+mesma posição da entrada. Para resolver essas
+ambiguidades, foram estabelecidas três regras.
+
+\begin{enumerate}
+
+    \item \textbf{R1 -- Casamento mais longo:}
+    seleciona-se o token de maior comprimento
+    reconhecido a partir da posição atual.
+    Por exemplo, \texttt{>=} é reconhecido
+    como um único operador, enquanto
+    \texttt{sentinela} é reconhecido como um
+    identificador completo, e não como a
+    palavra-chave \texttt{se} seguida de
+    outro identificador.
+
+    \item \textbf{R2 -- Prioridade no empate:}
+    quando duas ou mais classes reconhecem
+    cadeias de mesmo comprimento, utiliza-se
+    a seguinte ordem de prioridade:
+    palavra-chave, identificador, float,
+    inteiro, operador e delimitador.
+
+    Dessa maneira, a cadeia \texttt{se}
+    é classificada como palavra-chave,
+    embora também satisfaça as regras de
+    formação de identificadores.
+
+    \item \textbf{R3 -- Falha:}
+    quando nenhuma classe reconhece uma
+    cadeia a partir da posição atual,
+    o analisador reporta um erro léxico,
+    indicando sua linha e coluna.
+
+    Um exemplo de entrada inválida é o
+    símbolo \texttt{!} isolado.
+
+\end{enumerate}
+
+\subsection{Alfabeto e restrições}
+
+O alfabeto da mini-linguagem é composto por
+52 letras ASCII, 10 dígitos, o caractere sublinhado,
+o ponto decimal, nove símbolos de operadores
+e quatro delimitadores, totalizando 77 símbolos.
+
+Espaços, tabulações e quebras de linha são
+ignorados pelo analisador léxico, sem produzir
+tokens próprios.
+
+Literais de texto, comentários, caracteres
+acentuados e chaves não fazem parte do escopo
+da linguagem.
+
+O reconhecimento de uma sequência de tokens
+não garante que ela constitua um programa
+sintaticamente válido, pois a análise sintática
+não faz parte do escopo deste trabalho.
+
+\subsection{Exemplo de utilização}
+
+A seguir, apresenta-se um programa escrito
+na mini-linguagem Coruripe:
+
+\begin{verbatim}
+var sentinela = 0;
+var taxa = 1.5;
+se sentinela >= 10
+  var limite = (sentinela + 1) * 2;
+senao
+  var limite = 0;
+fim
+\end{verbatim}
+
+A execução do analisador léxico sobre esse
+programa produziu 32 tokens, conforme previsto
+na especificação do projeto.
+
+O exemplo demonstra a aplicação das regras de
+desambiguação, especialmente o casamento mais
+longo e a prioridade entre palavras-chave e
+identificadores.
+
+A definição dessas regras estabelece a base
+para a construção dos autômatos e para a
+implementação do analisador léxico apresentado
+nas seções seguintes.
