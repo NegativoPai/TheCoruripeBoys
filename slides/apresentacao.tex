@@ -32,6 +32,13 @@
 \setbeamercolor{block body}{bg=cinzaclaro,fg=black}
 
 \setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.7ex,dp=1.2ex,center]{palette primary}\scriptsize TheCoruripeBoys\end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.48\paperwidth,ht=2.7ex,dp=1.2ex,center]{palette secondary}\scriptsize Analisador Léxico\end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.18\paperwidth,ht=2.7ex,dp=1.2ex,center]{palette tertiary}\scriptsize\insertframenumber/\inserttotalframenumber\end{beamercolorbox}%
+  }%
+}
 \setbeamertemplate{items}[circle]
 
 % Configuracao dos codigos Python
@@ -63,7 +70,7 @@
     José Gustavo Tenório Guimarães
 }
 
-\institute{
+\institute[CC -- 6º período]{
     Ciência da Computação -- 6º Período \\
     Linguagens Formais e Autômatos Finitos
 }
@@ -177,8 +184,8 @@
         Quando dois tokens possuem o mesmo comprimento,
         aplica-se a ordem de prioridade.
 
-        Exemplo: \texttt{se} é uma palavra-chave,
-        não um identificador.
+        \par\small Palavra-chave $>$ Identificador $>$ Float $>$ Inteiro
+        $>$ Operador $>$ Delimitador.
     \end{block}
 
     \begin{block}{R3 -- Falha}
@@ -318,13 +325,14 @@
 
 % DIAGRAMAS
 \section{Diagramas dos AFDs}
+% Nos diagramas, transições não desenhadas levam ao estado de erro.
 
 % Identificadores
 \begin{frame}{AFD de Identificadores}
 
     \centering
 
-    \resizebox{!}{0.48\textheight}{
+    \resizebox{!}{0.52\textheight}{
         \input{diagramas/afd_identificadores.tex}
     }
 
@@ -335,7 +343,7 @@
 
     \textbf{Aceitos:} \texttt{taxa, x1, \_valor}
 
-    \textbf{Rejeitado:} \texttt{1valor}
+    \textbf{Rejeitado como token único:} \texttt{1valor}
 
 \end{frame}
 
@@ -344,7 +352,7 @@
 
     \centering
 
-    \resizebox{!}{0.48\textheight}{
+    \resizebox{!}{0.52\textheight}{
         \input{diagramas/afd_inteiros.tex}
     }
 
@@ -364,7 +372,7 @@
 
     \centering
 
-    \resizebox{!}{0.48\textheight}{
+    \resizebox{!}{0.52\textheight}{
         \input{diagramas/afd_floats.tex}
     }
 
@@ -375,7 +383,7 @@
 
     \textbf{Aceitos:} \texttt{1.5, 0.8, 3.14}
 
-    \textbf{Rejeitados:} \texttt{.5, 5., 01.5}
+    \textbf{Rejeitados como token único:} \texttt{.5, 5., 01.5}
 
 \end{frame}
 
@@ -414,8 +422,8 @@
                 não é aceito.
             \end{alertblock}
 
-            {\scriptsize Estado de erro e suas
-            transições omitidos no diagrama.}
+            {\scriptsize Estado de erro e demais transições omitidos.
+            }
 
         \end{column}
 
@@ -428,7 +436,7 @@
 
     \centering
 
-    \resizebox{!}{0.48\textheight}{
+    \resizebox{!}{0.52\textheight}{
         \input{diagramas/afd_delimitadores.tex}
     }
 
@@ -443,22 +451,39 @@
 
 % Palavras-chave
 \begin{frame}{AFD de Palavras-chave}
-
-    \begin{block}{Palavras reservadas}
-        \centering
-        \texttt{se, senao, var, fim}
-    \end{block}
-
-    \begin{itemize}
-        \item Estrutura baseada em uma trie.
-        \item 13 estados na definição original.
-        \item Compartilhamento de prefixos.
-        \item Diferenciação entre letras maiúsculas
-              e minúsculas.
-    \end{itemize}
-
-    % TODO: integrar o diagrama oficial da equipe.
-
+    \centering
+    \resizebox{0.92\textwidth}{!}{%
+    \begin{tikzpicture}[>=Stealth,->,every state/.style={minimum size=8mm},font=\small]
+      \node[state,initial] (ini) at (0,0) {$q_0$};
+      \node[state] (s) at (2,1.6) {s};
+      \node[state,accepting] (se) at (4,1.6) {se};
+      \node[state] (sen) at (6,1.6) {sen};
+      \node[state] (sena) at (8,1.6) {sena};
+      \node[state,accepting] (senao) at (10,1.6) {senao};
+      \node[state] (v) at (2,0) {v};
+      \node[state] (va) at (4,0) {va};
+      \node[state,accepting] (var) at (6,0) {var};
+      \node[state] (f) at (2,-1.6) {f};
+      \node[state] (fi) at (4,-1.6) {fi};
+      \node[state,accepting] (fim) at (6,-1.6) {fim};
+      \node[state] (qd) at (10,-1.6) {$q_d$};
+      \path (ini) edge node[above] {s} (s)
+      (s) edge node[above] {e} (se)
+      (se) edge node[above] {n} (sen)
+      (sen) edge node[above] {a} (sena)
+      (sena) edge node[above] {o} (senao)
+      (ini) edge node[above] {v} (v)
+      (v) edge node[above] {a} (va)
+      (va) edge node[above] {r} (var)
+      (ini) edge node[below] {f} (f)
+      (f) edge node[above] {i} (fi)
+      (fi) edge node[above] {m} (fim)
+      (qd) edge[loop right] node {$\Sigma$} (qd);
+    \end{tikzpicture}}
+    \par\smallskip
+    \small 13 estados; os rótulos representam prefixos.
+    Transições omitidas, dentro do alfabeto, levam a $q_d$.
+    \par\scriptsize Diagrama didático baseado nas quatro palavras reservadas.
 \end{frame}
 
 % MINIMIZACAO
@@ -527,11 +552,10 @@
     \begin{lstlisting}[language={}]
 var sentinela = 0;
 var taxa = 1.5;
-
 se sentinela >= 10
-    var limite = (sentinela + 1) * 2;
+  var limite = (sentinela + 1) * 2;
 senao
-    var limite = 0;
+  var limite = 0;
 fim
     \end{lstlisting}
 

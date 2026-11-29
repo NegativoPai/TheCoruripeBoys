@@ -33,10 +33,10 @@ construção e na minimização dos autômatos.
 
 \subsection{Identificadores}
 
-Os identificadores devem começar com uma letra do
-alfabeto latino, maiúscula ou minúscula, ou com o
-caractere sublinhado. Os caracteres seguintes podem
-ser letras, dígitos ou sublinhados.
+Os identificadores devem começar com uma letra ASCII,
+maiúscula ou minúscula, ou com o caractere sublinhado.
+Os caracteres seguintes podem ser letras ASCII,
+dígitos ou sublinhados.
 
 A expressão regular correspondente é:
 
@@ -57,7 +57,7 @@ um valor entre 1 e 9. A expressão regular que
 representa essa classe é:
 
 \begin{center}
-    \texttt{0 | [1-9][0-9]*}
+    \texttt{0|[1-9][0-9]*}
 \end{center}
 
 Os números de ponto flutuante, denominados floats,
@@ -65,14 +65,22 @@ são compostos por um inteiro, seguido de um ponto
 decimal e de pelo menos um dígito.
 
 \begin{center}
-    \texttt{(0 | [1-9][0-9]*)\textbackslash.[0-9]+}
+    \texttt{(0|[1-9][0-9]*)\textbackslash.[0-9]+}
 \end{center}
 
-A linguagem não permite zeros à esquerda nem
-números decimais sem dígitos antes ou depois do
-ponto. Dessa forma, cadeias como \texttt{007},
-\texttt{.5} e \texttt{5.} não representam
-literais numéricos válidos.
+Os autômatos numéricos não aceitam zeros à esquerda
+em um mesmo literal, nem números decimais sem
+dígitos antes ou depois do ponto. Dessa forma,
+cadeias como \texttt{007}, \texttt{.5} e
+\texttt{5.} não são reconhecidas como um único
+token numérico válido.
+
+Entretanto, é importante distinguir o reconhecimento
+isolado de um autômato do funcionamento do scanner.
+Ao analisar a entrada \texttt{007}, o scanner
+aplica a regra de casamento mais longo e produz
+três tokens inteiros: \texttt{0}, \texttt{0}
+e \texttt{7}.
 
 Os sinais positivo e negativo não fazem parte dos
 literais numéricos. Por exemplo, a entrada
@@ -81,7 +89,7 @@ o operador \texttt{-} e o inteiro \texttt{5}.
 
 \subsection{Operadores e delimitadores}
 
-A linguagem possui os seguintes operadores:
+A linguagem possui doze operadores:
 
 \begin{center}
     \texttt{+ - * / \% = == != < <= > >=}
@@ -95,15 +103,16 @@ O símbolo \texttt{!} não é reconhecido
 isoladamente, sendo válido apenas como parte
 do operador \texttt{!=}.
 
-Os delimitadores definidos são:
+Os quatro delimitadores definidos são:
 
 \begin{center}
     \texttt{( ) ; ,}
 \end{center}
 
 A linguagem não utiliza chaves para delimitar
-blocos. O encerramento do bloco condicional
-é representado pela palavra-chave \texttt{fim}.
+blocos. No programa de exemplo, o encerramento
+do bloco condicional é representado pela
+palavra-chave \texttt{fim}.
 
 \subsection{Regras de desambiguação}
 
@@ -114,15 +123,17 @@ ambiguidades, foram estabelecidas três regras.
 
 \begin{enumerate}
 
-    \item \textbf{Casamento mais longo:}
+    \item \textbf{R1 -- Casamento mais longo:}
     seleciona-se o token de maior comprimento
     reconhecido a partir da posição atual.
     Por exemplo, \texttt{>=} é reconhecido
     como um único operador, enquanto
     \texttt{sentinela} é reconhecido como um
-    identificador completo.
+    identificador completo, e não como a
+    palavra-chave \texttt{se} seguida de
+    outro identificador.
 
-    \item \textbf{Prioridade no empate:}
+    \item \textbf{R2 -- Prioridade no empate:}
     quando duas ou mais classes reconhecem
     cadeias de mesmo comprimento, utiliza-se
     a seguinte ordem de prioridade:
@@ -134,28 +145,36 @@ ambiguidades, foram estabelecidas três regras.
     embora também satisfaça as regras de
     formação de identificadores.
 
-    \item \textbf{Falha:}
+    \item \textbf{R3 -- Falha:}
     quando nenhuma classe reconhece uma
     cadeia a partir da posição atual,
     o analisador reporta um erro léxico,
     indicando sua linha e coluna.
+
+    Um exemplo de entrada inválida é o
+    símbolo \texttt{!} isolado.
 
 \end{enumerate}
 
 \subsection{Alfabeto e restrições}
 
 O alfabeto da mini-linguagem é composto por
-52 letras, 10 dígitos, o caractere sublinhado,
+52 letras ASCII, 10 dígitos, o caractere sublinhado,
 o ponto decimal, nove símbolos de operadores
 e quatro delimitadores, totalizando 77 símbolos.
 
 Espaços, tabulações e quebras de linha são
-utilizados para separar tokens, sem produzir
+ignorados pelo analisador léxico, sem produzir
 tokens próprios.
 
 Literais de texto, comentários, caracteres
 acentuados e chaves não fazem parte do escopo
 da linguagem.
+
+O reconhecimento de uma sequência de tokens
+não garante que ela constitua um programa
+sintaticamente válido, pois a análise sintática
+não faz parte do escopo deste trabalho.
 
 \subsection{Exemplo de utilização}
 
@@ -172,11 +191,13 @@ senao
 fim
 \end{verbatim}
 
-Segundo a especificação do projeto, esse
-programa produz 32 tokens e demonstra a
-aplicação das regras de desambiguação,
-especialmente o casamento mais longo e
-a prioridade entre palavras-chave e
+A execução do analisador léxico sobre esse
+programa produziu 32 tokens, conforme previsto
+na especificação do projeto.
+
+O exemplo demonstra a aplicação das regras de
+desambiguação, especialmente o casamento mais
+longo e a prioridade entre palavras-chave e
 identificadores.
 
 A definição dessas regras estabelece a base
