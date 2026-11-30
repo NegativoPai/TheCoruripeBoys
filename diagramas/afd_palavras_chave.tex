@@ -1,0 +1,35 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usetikzlibrary{automata, positioning, arrows.meta}
+\begin{document}
+\begin{tikzpicture}[
+    ->, >=Stealth, every state/.style={draw,circle,minimum size=0.95cm,inner sep=2pt},
+    font=\small
+]
+\node[state,initial,initial text={}] (q0) at (0,0) {$q_0$};
+\node[state] (q1) at (2,2) {$q_1$};
+\node[state] (q2) at (4,2) {$q_2$};
+\node[state,accepting] (q3) at (6,2) {$q_3$};
+\node[state] (q4) at (2,0) {$q_4$};
+\node[state,accepting] (q5) at (4,0) {$q_5$};
+\node[state] (q6) at (6,0) {$q_6$};
+\node[state] (q7) at (8,0) {$q_7$};
+\node[state,accepting] (q8) at (10,0) {$q_8$};
+\node[state] (q9) at (2,-2) {$q_9$};
+\node[state] (q10) at (4,-2) {$q_{10}$};
+\node[state,accepting] (q11) at (6,-2) {$q_{11}$};
+\node[state] (qd) at (10,-2) {$q_d$};
+\path
+(q0) edge node[above,sloped] {f} (q1)
+(q1) edge node[above] {i} (q2)
+(q2) edge node[above] {m} (q3)
+(q0) edge node[above] {s} (q4)
+(q4) edge node[above] {e} (q5)
+(q5) edge node[above] {n} (q6)
+(q6) edge node[above] {a} (q7)
+(q7) edge node[above] {o} (q8)
+(q0) edge node[below,sloped] {v} (q9)
+(q9) edge node[above] {a} (q10)
+(q10) edge node[above] {r} (q11)
+(qd) edge[loop right] node {$\Sigma_{pc}$} (qd);
+\end{tikzpicture}
+\end{document}
