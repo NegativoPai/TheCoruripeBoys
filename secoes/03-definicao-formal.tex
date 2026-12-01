@@ -93,10 +93,6 @@ transições é dada por:
 |Q| \times |\Sigma| = 3 \times 63 = 189
 \]
 
-Todas as combinações entre estados e símbolos possuem
-uma transição definida, garantindo a totalidade da
-função $\delta$.
-
 \subsubsection{Critérios de aceitação e rejeição}
 
 São aceitos identificadores iniciados por uma letra
@@ -169,10 +165,6 @@ de transições é dada por:
 |Q| \times |\Sigma| = 4 \times 10 = 40
 \]
 
-Todas as combinações entre estados e símbolos
-possuem uma transição definida, garantindo que
-a função $\delta$ seja total.
-
 \subsubsection{Critérios de aceitação e rejeição}
 
 São aceitas cadeias formadas exclusivamente pelo
@@ -194,6 +186,60 @@ ao comportamento do scanner durante a tokenização.
 A função de transição deste autômato é apresentada
 na Tabela~\ref{tab:afd-inteiro}.
 
+
+
+\subsection{AFD de Ponto Flutuante}
+
+O autômato reconhece literais de ponto flutuante não negativos.
+A parte inteira é zero ou começa com um dígito de 1 a 9.
+Depois do ponto decimal, deve haver pelo menos um dígito.
+
+Sua definição formal é dada por:
+\[
+M_{\mathrm{float}} = (Q, \Sigma, \delta, q_0, F)
+\]
+
+\begin{itemize}
+    \item $Q = \{q_0,q_1,q_2,q_3,q_4,q_d\}$;
+    \item $\Sigma = \{0,1,\ldots,9,\texttt{.}\}$;
+    \item $q_0$: estado inicial;
+    \item $F = \{q_4\}$;
+    \item $\delta: Q \times \Sigma \rightarrow Q$:
+    função de transição total.
+\end{itemize}
+
+\subsubsection{Descrição dos estados}
+
+\begin{itemize}
+    \item $q_0$ aguarda o primeiro dígito;
+    \item $q_1$ representa a parte inteira igual a zero e só permite
+    a leitura do ponto;
+    \item $q_2$ representa a parte inteira iniciada por um dígito de 1 a 9
+    e permite dígitos adicionais ou o ponto;
+    \item $q_3$ representa a leitura do ponto e aguarda o primeiro
+    dígito da parte fracionária;
+    \item $q_4$ é o estado de aceitação e permite dígitos adicionais
+    na parte fracionária;
+    \item $q_d$ é o estado de erro.
+\end{itemize}
+
+\subsubsection{Totalidade da função de transição}
+
+O autômato possui 6 estados e 11 símbolos:
+\[
+|Q| \times |\Sigma| = 6 \times 11 = 66
+\]
+
+\subsubsection{Critérios de aceitação e rejeição}
+
+\begin{itemize}
+    \item Exemplos aceitos: \texttt{0.5}, \texttt{1.5} e \texttt{10.25};
+    \item Exemplos rejeitados pelo AFD: \texttt{.5}, \texttt{5.},
+    \texttt{01.5} e \texttt{1..5}.
+\end{itemize}
+
+A função de transição deste autômato é apresentada
+na Tabela~\ref{tab:afd-float}.
 
 
 \subsection{AFD de Operadores}
@@ -229,8 +275,7 @@ M_{op} = (Q, \Sigma, \delta, q_0, F)
 
     \item $q_0$: estado inicial;
 
-    \item $F$: conjunto dos estados associados
-    aos operadores completos reconhecidos;
+    \item $F = \{q_2,q_3,\ldots,q_{13}\}$;
 
     \item $\delta: Q \times \Sigma \rightarrow Q$:
     função de transição total.
@@ -251,9 +296,8 @@ um operador de atribuição, mas também pode
 ser seguido por outro símbolo \texttt{=},
 formando o operador relacional \texttt{==}.
 
-O símbolo \texttt{!}, isoladamente, não representa
-um operador válido, sendo necessário que ele
-seja seguido pelo símbolo \texttt{=}.
+Ao ler \texttt{!} no início, o AFD chega ao estado não final $q_1$.
+Somente a leitura de \texttt{=} a partir desse estado leva à aceitação.
 
 O estado de erro $q_d$ recebe as transições
 inválidas e possui transições para si próprio
@@ -271,15 +315,9 @@ Portanto, a quantidade total de transições
 |Q| \times |\Sigma| = 15 \times 9 = 135
 \]
 
-Todas as combinações entre estados e símbolos
-possuem uma transição definida, garantindo
-a totalidade da função $\delta$.
-
 \subsubsection{Critérios de aceitação e rejeição}
 
-São aceitas exclusivamente as cadeias que
-correspondem aos operadores definidos na
-especificação da mini-linguagem.
+São aceitos os operadores listados nesta subseção.
 
 \begin{itemize}
     \item Exemplos aceitos: \texttt{+},
@@ -364,10 +402,6 @@ dada por:
 |Q| \times |\Sigma| = 6 \times 4 = 24
 \]
 
-Todas as combinações entre estados e símbolos
-possuem uma transição definida, garantindo a
-totalidade da função $\delta$.
-
 \subsubsection{Critérios de aceitação e rejeição}
 
 São aceitas exclusivamente cadeias compostas
@@ -420,8 +454,8 @@ M_{pc} = (Q, \Sigma, \delta, q_0, F)
 
     \item $q_0$: estado inicial;
 
-    \item $F$: conjunto dos estados finais
-    associados às quatro palavras-chave completas;
+    \item $F = \{q_3,q_5,q_8,q_{11}\}$, correspondentes a
+    \texttt{fim}, \texttt{se}, \texttt{senao} e \texttt{var};
 
     \item $\delta: Q \times \Sigma \rightarrow Q$:
     função de transição total.
@@ -463,15 +497,9 @@ Portanto, a quantidade total de transições
 |Q| \times |\Sigma| = 13 \times 10 = 130
 \]
 
-Todas as combinações entre estados e símbolos
-possuem uma transição definida, garantindo
-a totalidade da função $\delta$.
-
 \subsubsection{Critérios de aceitação e rejeição}
 
-São aceitas exclusivamente as cadeias que
-correspondem às palavras-chave definidas
-na especificação da mini-linguagem.
+São aceitas as quatro palavras-chave listadas nesta subseção.
 
 \begin{itemize}
     \item Exemplos aceitos: \texttt{se},
@@ -486,10 +514,8 @@ Uma cadeia rejeitada pelo AFD de palavras-chave
 pode ser reconhecida pelo AFD de identificadores,
 desde que satisfaça suas regras de formação.
 
-Quando uma cadeia completa é reconhecida tanto
-como palavra-chave quanto como identificador,
-o scanner prioriza a classificação como
-palavra-chave.
+Se os dois AFDs reconhecem a mesma cadeia completa,
+o scanner a classifica como palavra-chave.
 
 A função de transição deste autômato é apresentada
 na Tabela~\ref{tab:afd-palavra-chave}.
@@ -498,15 +524,8 @@ na Tabela~\ref{tab:afd-palavra-chave}.
 
 \subsection{Consolidação dos Autômatos}
 
-Os seis Autômatos Finitos Determinísticos desenvolvidos
-para o analisador léxico da mini-linguagem Coruripe
-possuem funções de transição totais, garantindo que
-cada combinação de estado e símbolo do alfabeto
-possua exatamente um estado de destino.
-
-A Tabela~\ref{tab:resumo-afds} apresenta uma
-comparação entre as estruturas dos autômatos
-implementados.
+A Tabela~\ref{tab:resumo-afds} compara os seis AFDs
+antes da minimização.
 
 \begin{table}[htbp]
     \centering
@@ -531,29 +550,6 @@ implementados.
         \hline
     \end{tabular}
 \end{table}
-
-A soma da quantidade de estados dos seis
-autômatos é dada por:
-
-\[
-3 + 4 + 6 + 15 + 6 + 13 = 47
-\]
-
-A soma das transições é dada por:
-
-\[
-189 + 40 + 66 + 135 + 24 + 130 = 584
-\]
-
-Dessa forma, os seis autômatos possuem,
-em conjunto, 47 estados e 584 transições,
-considerando suas estruturas originais,
-antes do processo de minimização.
-
-A existência de estados de erro garante
-a totalidade das funções de transição,
-permitindo o tratamento das sequências
-inválidas dentro dos respectivos alfabetos.
 
 A formalização matemática estabelece a base
 teórica para a implementação dos autômatos
