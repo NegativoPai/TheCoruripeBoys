@@ -296,3 +296,96 @@ completa analisada individualmente pelo AFD.
 
 A função de transição deste autômato é apresentada
 na Tabela~\ref{tab:afd-operador}.
+
+
+
+\subsection{AFD de Delimitadores}
+
+O autômato de delimitadores é responsável pelo
+reconhecimento dos símbolos utilizados na organização
+e na separação das estruturas sintáticas da
+mini-linguagem Coruripe.
+
+Os delimitadores reconhecidos são:
+
+\begin{itemize}
+    \item Parêntese de abertura: \texttt{(};
+    \item Parêntese de fechamento: \texttt{)};
+    \item Ponto e vírgula: \texttt{;};
+    \item Vírgula: \texttt{,}.
+\end{itemize}
+
+Sua definição formal é dada por:
+
+\[
+M_{del} = (Q, \Sigma, \delta, q_0, F)
+\]
+
+\begin{itemize}
+    \item $Q = \{q_0,q_1,q_2,q_3,q_4,q_d\}$;
+
+    \item $\Sigma = \{\texttt{(},\texttt{)},
+    \texttt{;},\texttt{,}\}$;
+
+    \item $q_0$: estado inicial;
+
+    \item $F = \{q_1,q_2,q_3,q_4\}$;
+
+    \item $\delta: Q \times \Sigma \rightarrow Q$:
+    função de transição total.
+\end{itemize}
+
+\subsubsection{Descrição dos estados}
+
+O estado inicial $q_0$ é responsável pela leitura
+do primeiro símbolo da cadeia.
+
+Os estados $q_1$, $q_2$, $q_3$ e $q_4$ são estados
+de aceitação, cada um associado a um dos quatro
+delimitadores reconhecidos.
+
+Como cada delimitador é composto por apenas um
+símbolo, qualquer entrada adicional após alcançar
+um estado de aceitação conduz ao estado de erro.
+
+O estado $q_d$ representa o estado de erro e possui
+transições para si próprio para todos os símbolos
+pertencentes ao alfabeto.
+
+\subsubsection{Totalidade da função de transição}
+
+O autômato possui 6 estados e um alfabeto composto
+por 4 símbolos.
+
+Portanto, a quantidade total de transições é
+dada por:
+
+\[
+|Q| \times |\Sigma| = 6 \times 4 = 24
+\]
+
+Todas as combinações entre estados e símbolos
+possuem uma transição definida, garantindo a
+totalidade da função $\delta$.
+
+\subsubsection{Critérios de aceitação e rejeição}
+
+São aceitas exclusivamente cadeias compostas
+por um único delimitador válido.
+
+\begin{itemize}
+    \item Exemplos aceitos: \texttt{(},
+    \texttt{)}, \texttt{;} e \texttt{,};
+
+    \item Exemplos rejeitados: \texttt{()},
+    \texttt{;;}, \texttt{,,}, \texttt{\{}
+    e \texttt{\}}.
+\end{itemize}
+
+A rejeição de uma cadeia composta por múltiplos
+delimitadores refere-se ao reconhecimento individual
+pelo AFD, pois o scanner pode reconhecer cada
+delimitador como um token independente.
+
+A função de transição deste autômato é apresentada
+na Tabela~\ref{tab:afd-delimitador}.
