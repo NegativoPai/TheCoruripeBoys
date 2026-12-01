@@ -40,3 +40,76 @@ Os seis autômatos desenvolvidos são responsáveis pelo
 reconhecimento de identificadores, literais inteiros,
 literais de ponto flutuante, operadores, delimitadores
 e palavras-chave.
+
+
+\subsection{AFD de Identificadores}
+
+O autômato de identificadores é responsável por reconhecer
+nomes de variáveis e outros identificadores presentes na
+mini-linguagem Coruripe.
+
+Sua definição formal é dada por:
+
+\[
+M_{id} = (Q, \Sigma, \delta, q_0, F)
+\]
+
+\begin{itemize}
+    \item $Q = \{q_0, q_1, q_d\}$;
+    
+    \item $\Sigma = L \cup D \cup \{\_\}$, em que
+    $L$ representa as 52 letras maiúsculas e minúsculas
+    do alfabeto ASCII e $D = \{0,1,\ldots,9\}$;
+    
+    \item $q_0$: estado inicial;
+    
+    \item $F = \{q_1\}$;
+    
+    \item $\delta: Q \times \Sigma \rightarrow Q$:
+    função de transição total.
+\end{itemize}
+
+\subsubsection{Descrição dos estados}
+
+\begin{itemize}
+    \item $q_0$: estado inicial, no qual o autômato
+    aguarda uma letra ou um sublinhado;
+    
+    \item $q_1$: estado de aceitação, que permite
+    a leitura de letras, dígitos e sublinhados;
+    
+    \item $q_d$: estado de erro, alcançado quando
+    o identificador começa com um dígito.
+    Todas as suas transições retornam ao próprio estado.
+\end{itemize}
+
+\subsubsection{Totalidade da função de transição}
+
+O autômato possui 3 estados e um alfabeto composto
+por 63 símbolos. Portanto, a quantidade total de
+transições é dada por:
+
+\[
+|Q| \times |\Sigma| = 3 \times 63 = 189
+\]
+
+Todas as combinações entre estados e símbolos possuem
+uma transição definida, garantindo a totalidade da
+função $\delta$.
+
+\subsubsection{Critérios de aceitação e rejeição}
+
+São aceitos identificadores iniciados por uma letra
+ou sublinhado, seguidos por zero ou mais letras,
+dígitos ou sublinhados.
+
+\begin{itemize}
+    \item Exemplos aceitos: \texttt{idade},
+    \texttt{valor\_1}, \texttt{\_nome};
+    
+    \item Exemplos rejeitados: \texttt{1idade},
+    \texttt{2valor}, \texttt{123}.
+\end{itemize}
+
+A função de transição deste autômato é apresentada
+na Tabela~\ref{tab:afd-identificador}.
