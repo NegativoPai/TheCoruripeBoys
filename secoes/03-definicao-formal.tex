@@ -113,3 +113,84 @@ dígitos ou sublinhados.
 
 A função de transição deste autômato é apresentada
 na Tabela~\ref{tab:afd-identificador}.
+
+
+\subsection{AFD de Inteiros}
+
+O autômato de inteiros é responsável por reconhecer
+literais numéricos inteiros não negativos, impedindo
+a presença de zeros à esquerda, exceto quando o
+número é representado exclusivamente pelo dígito zero.
+
+Sua definição formal é dada por:
+
+\[
+M_{int} = (Q, \Sigma, \delta, q_0, F)
+\]
+
+\begin{itemize}
+    \item $Q = \{q_0, q_1, q_2, q_d\}$;
+
+    \item $\Sigma = \{0,1,2,3,4,5,6,7,8,9\}$;
+
+    \item $q_0$: estado inicial;
+
+    \item $F = \{q_1, q_2\}$;
+
+    \item $\delta: Q \times \Sigma \rightarrow Q$:
+    função de transição total.
+\end{itemize}
+
+\subsubsection{Descrição dos estados}
+
+\begin{itemize}
+    \item $q_0$: estado inicial, responsável pela
+    leitura do primeiro dígito;
+
+    \item $q_1$: estado de aceitação que reconhece
+    exclusivamente o número zero. A leitura de
+    qualquer dígito adicional conduz ao estado de erro;
+
+    \item $q_2$: estado de aceitação alcançado pela
+    leitura de um dígito entre 1 e 9, permitindo
+    a leitura de qualquer dígito subsequente;
+
+    \item $q_d$: estado de erro, no qual todas as
+    transições retornam ao próprio estado.
+\end{itemize}
+
+\subsubsection{Totalidade da função de transição}
+
+O autômato possui 4 estados e um alfabeto composto
+por 10 símbolos. Dessa forma, a quantidade total
+de transições é dada por:
+
+\[
+|Q| \times |\Sigma| = 4 \times 10 = 40
+\]
+
+Todas as combinações entre estados e símbolos
+possuem uma transição definida, garantindo que
+a função $\delta$ seja total.
+
+\subsubsection{Critérios de aceitação e rejeição}
+
+São aceitas cadeias formadas exclusivamente pelo
+dígito zero ou iniciadas por um dígito entre 1 e 9,
+seguido por zero ou mais dígitos.
+
+\begin{itemize}
+    \item Exemplos aceitos: \texttt{0},
+    \texttt{15}, \texttt{250}, \texttt{1024};
+
+    \item Exemplos rejeitados: \texttt{01},
+    \texttt{007}, \texttt{00}, \texttt{3.14}.
+\end{itemize}
+
+A rejeição refere-se ao reconhecimento da cadeia
+completa pelo AFD de inteiros, não necessariamente
+ao comportamento do scanner durante a tokenização.
+
+A função de transição deste autômato é apresentada
+na Tabela~\ref{tab:afd-inteiro}.
+
