@@ -194,3 +194,105 @@ ao comportamento do scanner durante a tokenização.
 A função de transição deste autômato é apresentada
 na Tabela~\ref{tab:afd-inteiro}.
 
+
+
+\subsection{AFD de Operadores}
+
+O autômato de operadores é responsável pelo
+reconhecimento dos operadores aritméticos,
+relacionais e de atribuição presentes na
+mini-linguagem Coruripe.
+
+Os operadores reconhecidos são:
+
+\begin{itemize}
+    \item Aritméticos: \texttt{+}, \texttt{-},
+    \texttt{*}, \texttt{/} e \texttt{\%};
+
+    \item Relacionais: \texttt{==}, \texttt{!=},
+    \texttt{<}, \texttt{<=}, \texttt{>} e
+    \texttt{>=};
+
+    \item Atribuição: \texttt{=}.
+\end{itemize}
+
+Sua definição formal é dada por:
+
+\[
+M_{op} = (Q, \Sigma, \delta, q_0, F)
+\]
+
+\begin{itemize}
+    \item $Q = \{q_0,q_1,\ldots,q_{13},q_d\}$;
+
+    \item $\Sigma = \{+, -, *, /, \%, =, !, <, >\}$;
+
+    \item $q_0$: estado inicial;
+
+    \item $F$: conjunto dos estados associados
+    aos operadores completos reconhecidos;
+
+    \item $\delta: Q \times \Sigma \rightarrow Q$:
+    função de transição total.
+\end{itemize}
+
+\subsubsection{Descrição dos estados}
+
+O autômato é construído a partir dos prefixos
+dos operadores válidos da mini-linguagem.
+
+O estado inicial permite a leitura do primeiro
+símbolo de cada operador. Alguns operadores são
+reconhecidos imediatamente, enquanto outros
+necessitam da leitura de um segundo símbolo.
+
+Por exemplo, o símbolo \texttt{=} representa
+um operador de atribuição, mas também pode
+ser seguido por outro símbolo \texttt{=},
+formando o operador relacional \texttt{==}.
+
+O símbolo \texttt{!}, isoladamente, não representa
+um operador válido, sendo necessário que ele
+seja seguido pelo símbolo \texttt{=}.
+
+O estado de erro $q_d$ recebe as transições
+inválidas e possui transições para si próprio
+para todos os símbolos do alfabeto.
+
+\subsubsection{Totalidade da função de transição}
+
+O autômato possui 15 estados e um alfabeto
+composto por 9 símbolos.
+
+Portanto, a quantidade total de transições
+é dada por:
+
+\[
+|Q| \times |\Sigma| = 15 \times 9 = 135
+\]
+
+Todas as combinações entre estados e símbolos
+possuem uma transição definida, garantindo
+a totalidade da função $\delta$.
+
+\subsubsection{Critérios de aceitação e rejeição}
+
+São aceitas exclusivamente as cadeias que
+correspondem aos operadores definidos na
+especificação da mini-linguagem.
+
+\begin{itemize}
+    \item Exemplos aceitos: \texttt{+},
+    \texttt{=}, \texttt{==}, \texttt{!=},
+    \texttt{<=}, \texttt{>=};
+
+    \item Exemplos rejeitados: \texttt{!},
+    \texttt{++}, \texttt{--}, \texttt{===}
+    e \texttt{**}.
+\end{itemize}
+
+Os critérios de rejeição consideram a cadeia
+completa analisada individualmente pelo AFD.
+
+A função de transição deste autômato é apresentada
+na Tabela~\ref{tab:afd-operador}.
