@@ -389,3 +389,107 @@ delimitador como um token independente.
 
 A função de transição deste autômato é apresentada
 na Tabela~\ref{tab:afd-delimitador}.
+
+
+
+\subsection{AFD de Palavras-chave}
+
+O autômato de palavras-chave é responsável pelo
+reconhecimento das palavras reservadas da
+mini-linguagem Coruripe.
+
+As palavras-chave definidas na especificação são:
+
+\begin{itemize}
+    \item \texttt{se};
+    \item \texttt{senao};
+    \item \texttt{var};
+    \item \texttt{fim}.
+\end{itemize}
+
+Sua definição formal é dada por:
+
+\[
+M_{pc} = (Q, \Sigma, \delta, q_0, F)
+\]
+
+\begin{itemize}
+    \item $Q = \{q_0,q_1,\ldots,q_{11},q_d\}$;
+
+    \item $\Sigma = \{a,e,f,i,m,n,o,r,s,v\}$;
+
+    \item $q_0$: estado inicial;
+
+    \item $F$: conjunto dos estados finais
+    associados às quatro palavras-chave completas;
+
+    \item $\delta: Q \times \Sigma \rightarrow Q$:
+    função de transição total.
+\end{itemize}
+
+\subsubsection{Descrição dos estados}
+
+O autômato é construído a partir dos prefixos
+das palavras-chave válidas, permitindo o
+reaproveitamento de estados quando diferentes
+palavras possuem prefixos em comum.
+
+O estado inicial $q_0$ representa o início
+do reconhecimento de uma cadeia.
+
+Os estados intermediários representam os
+prefixos das palavras-chave, enquanto os
+estados finais representam palavras completas.
+
+As palavras \texttt{se} e \texttt{senao}
+compartilham o mesmo prefixo. Dessa forma,
+o estado que reconhece a palavra \texttt{se}
+também permite a continuidade da leitura
+para reconhecer a palavra \texttt{senao}.
+
+O estado de erro $q_d$ recebe as transições
+inválidas e possui transições para si próprio
+para todos os símbolos do alfabeto.
+
+\subsubsection{Totalidade da função de transição}
+
+O autômato possui 13 estados e um alfabeto
+composto por 10 símbolos distintos.
+
+Portanto, a quantidade total de transições
+é dada por:
+
+\[
+|Q| \times |\Sigma| = 13 \times 10 = 130
+\]
+
+Todas as combinações entre estados e símbolos
+possuem uma transição definida, garantindo
+a totalidade da função $\delta$.
+
+\subsubsection{Critérios de aceitação e rejeição}
+
+São aceitas exclusivamente as cadeias que
+correspondem às palavras-chave definidas
+na especificação da mini-linguagem.
+
+\begin{itemize}
+    \item Exemplos aceitos: \texttt{se},
+    \texttt{senao}, \texttt{var} e \texttt{fim};
+
+    \item Exemplos rejeitados: \texttt{sen},
+    \texttt{vari}, \texttt{fi},
+    \texttt{sevar} e \texttt{SE}.
+\end{itemize}
+
+Uma cadeia rejeitada pelo AFD de palavras-chave
+pode ser reconhecida pelo AFD de identificadores,
+desde que satisfaça suas regras de formação.
+
+Quando uma cadeia completa é reconhecida tanto
+como palavra-chave quanto como identificador,
+o scanner prioriza a classificação como
+palavra-chave.
+
+A função de transição deste autômato é apresentada
+na Tabela~\ref{tab:afd-palavra-chave}.
