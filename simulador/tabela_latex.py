@@ -21,6 +21,17 @@ especiais = {
     ">": r"\textgreater{}",
 }
 
+# Nome de cada classe como ele aparece na legenda da tabela. Escrito a mao
+# porque o nome do token e um identificador, nao um texto em portugues.
+nomes_das_classes = {
+    "IDENTIFICADOR": "identificadores",
+    "INTEIRO": "números inteiros",
+    "FLOAT": "números de ponto flutuante",
+    "DELIMITADOR": "delimitadores",
+    "OPERADOR": "operadores",
+    "PALAVRA_CHAVE": "palavras-chave",
+}
+
 
 def ordem(estado):
     if estado == "qd":
@@ -75,10 +86,10 @@ def tabela(automato):
     colunas = classes_de_simbolos(automato)
 
     linhas = [
-        r"\begin{table}[htb]",
+        r"\begin{table}[!ht]",
         r"\centering",
-        rf"\caption{{Funcao de transicao do AFD de "
-        rf"{escapar(automato.token.replace('_', ' ').lower())}}}",
+        rf"\caption{{Função de transição do AFD de "
+        rf"{nomes_das_classes[automato.token]}}}",
         rf"\label{{tab:afd-{automato.token.lower().replace('_', '-')}}}",
         r"\begin{tabular}{l|" + "c" * len(colunas) + "}",
         r"\hline",
