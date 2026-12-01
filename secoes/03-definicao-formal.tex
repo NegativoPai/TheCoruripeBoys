@@ -1,0 +1,42 @@
+
+\section{Definição Formal dos Autômatos}
+\label{sec:definicao-formal}
+
+O analisador léxico da mini-linguagem Coruripe é constituído
+por seis Autômatos Finitos Determinísticos (AFDs), responsáveis
+pelo reconhecimento e pela classificação dos tokens presentes
+no código-fonte.
+
+Formalmente, um Autômato Finito Determinístico é representado
+pela quíntupla:
+
+\[
+M = (Q, \Sigma, \delta, q_0, F)
+\]
+
+em que:
+
+\begin{itemize}
+    \item $Q$: conjunto finito de estados;
+    \item $\Sigma$: alfabeto finito de símbolos de entrada;
+    \item $\delta: Q \times \Sigma \rightarrow Q$:
+    função de transição total;
+    \item $q_0 \in Q$: estado inicial;
+    \item $F \subseteq Q$: conjunto de estados finais
+    ou de aceitação.
+\end{itemize}
+
+Cada autômato possui uma função de transição determinística,
+na qual existe exatamente um estado de destino para cada
+combinação de estado e símbolo pertencente ao alfabeto.
+
+Os autômatos também possuem um estado de erro, representado
+por $q_d$, responsável por receber as transições que não
+correspondem aos padrões válidos de reconhecimento. Esse
+estado possui transições para si próprio para todos os
+símbolos do respectivo alfabeto.
+
+Os seis autômatos desenvolvidos são responsáveis pelo
+reconhecimento de identificadores, literais inteiros,
+literais de ponto flutuante, operadores, delimitadores
+e palavras-chave.
