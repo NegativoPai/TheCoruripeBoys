@@ -493,3 +493,76 @@ palavra-chave.
 
 A função de transição deste autômato é apresentada
 na Tabela~\ref{tab:afd-palavra-chave}.
+
+
+
+\subsection{Consolidação dos Autômatos}
+
+Os seis Autômatos Finitos Determinísticos desenvolvidos
+para o analisador léxico da mini-linguagem Coruripe
+possuem funções de transição totais, garantindo que
+cada combinação de estado e símbolo do alfabeto
+possua exatamente um estado de destino.
+
+A Tabela~\ref{tab:resumo-afds} apresenta uma
+comparação entre as estruturas dos autômatos
+implementados.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Resumo quantitativo dos autômatos}
+    \label{tab:resumo-afds}
+    \begin{tabular}{l|r|r|r}
+        \hline
+        \textbf{Autômato} &
+        $\boldsymbol{|Q|}$ &
+        $\boldsymbol{|\Sigma|}$ &
+        $\boldsymbol{|\delta|}$ \\
+        \hline
+        Identificadores & 3 & 63 & 189 \\
+        Inteiros        & 4 & 10 & 40 \\
+        Floats          & 6 & 11 & 66 \\
+        Operadores      & 15 & 9 & 135 \\
+        Delimitadores   & 6 & 4 & 24 \\
+        Palavras-chave  & 13 & 10 & 130 \\
+        \hline
+        \textbf{Total} & \textbf{47} & -- &
+        \textbf{584} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+A soma da quantidade de estados dos seis
+autômatos é dada por:
+
+\[
+3 + 4 + 6 + 15 + 6 + 13 = 47
+\]
+
+A soma das transições é dada por:
+
+\[
+189 + 40 + 66 + 135 + 24 + 130 = 584
+\]
+
+Dessa forma, os seis autômatos possuem,
+em conjunto, 47 estados e 584 transições,
+considerando suas estruturas originais,
+antes do processo de minimização.
+
+A existência de estados de erro garante
+a totalidade das funções de transição,
+permitindo o tratamento das sequências
+inválidas dentro dos respectivos alfabetos.
+
+A formalização matemática estabelece a base
+teórica para a implementação dos autômatos
+em Python, permitindo verificar a consistência
+entre a especificação da mini-linguagem,
+as tabelas de transição e o funcionamento
+do analisador léxico.
+
+O scanner utiliza o reconhecimento individual
+dos autômatos, associado ao casamento mais
+longo e aos critérios de prioridade entre
+as categorias de tokens.
