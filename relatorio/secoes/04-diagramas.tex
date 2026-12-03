@@ -1,0 +1,307 @@
+Esta seção apresenta os diagramas de transição dos seis autômatos.
+
+% ==========================================
+% DIAGRAMA DE IDENTIFICADORES
+% ==========================================
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}[
+    ->,
+    >=Stealth,
+    node distance=3.5cm,
+    every state/.style={
+        draw,
+        circle,
+        minimum size=1.2cm
+    }
+]
+
+\node[state, initial] (q0) {$q_0$};
+\node[state, accepting, right=of q0] (q1) {$q_1$};
+\node[state, below=of q0] (qd) {$q_d$};
+
+\path
+(q0) edge[above] node{Letra ou \_} (q1)
+(q0) edge[right] node{Dígito} (qd)
+(q1) edge[loop below] node{Letra, dígito ou \_} ()
+(qd) edge[loop right] node{Letra, dígito ou \_} ();
+
+\end{tikzpicture}
+
+\caption{AFD que reconhece a classe IDENTIFICADOR.}
+\label{fig:afd-identificador}
+\end{figure}
+
+
+% ==========================================
+% DIAGRAMA DE INTEIROS
+% ==========================================
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}[
+    ->,
+    >=Stealth,
+    node distance=4cm,
+    every state/.style={
+        draw,
+        circle,
+        minimum size=1.2cm
+    }
+]
+
+\node[state, initial] (q0) {$q_0$};
+\node[state, accepting, right=4cm of q0] (q1) {$q_1$};
+\node[state, accepting, below=3cm of q0] (q2) {$q_2$};
+\node[state, below=3cm of q1] (qd) {$q_d$};
+
+\path
+(q0) edge[above] node{0} (q1)
+(q0) edge[left] node{1--9} (q2)
+(q1) edge[right] node{0--9} (qd)
+(q2) edge[loop below] node{0--9} ()
+(qd) edge[loop below] node{0--9} ();
+
+\end{tikzpicture}
+
+\caption{AFD que reconhece a classe INTEIRO.}
+\label{fig:afd-inteiro}
+\end{figure}
+
+
+% ==========================================
+% DIAGRAMA DE FLOATS
+% ==========================================
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}[
+    ->,
+    >=Stealth,
+    every state/.style={
+        draw,
+        circle,
+        minimum size=1.1cm
+    }
+]
+
+\node[state, initial] (q0) at (0,0) {$q_0$};
+\node[state] (q1) at (2,-3.5) {$q_1$};
+\node[state] (q2) at (3,-1.5) {$q_2$};
+\node[state] (q3) at (6,-1.5) {$q_3$};
+\node[state, accepting] (q4) at (9,-1.5) {$q_4$};
+\node[state] (qd) at (6,-5) {$q_d$};
+
+\path
+(q0) edge node[above, sloped] {0} (q1)
+(q0) edge node[above, sloped] {1--9} (q2)
+(q0) edge[bend right=75]
+    node[right=0.1cm, font=\LARGE] {.} (qd);
+
+\path
+(q1) edge node[above, font=\LARGE] {.} (q3)
+(q1) edge node[above] {0--9} (qd);
+
+\path
+(q2) edge[loop above] node{0--9} ()
+(q2) edge[above] node[font=\LARGE]{.} (q3);
+
+\path
+(q3) edge[above] node{0--9} (q4)
+(q3) edge node[left, font=\LARGE]{.} (qd);
+
+\path
+(q4) edge[loop above] node{0--9} ()
+(q4) edge[bend left=20]
+    node[left, font=\LARGE] {.} (qd);
+
+\path
+(qd) edge[loop below] node{0--9, .} ();
+
+\end{tikzpicture}
+
+\caption{AFD que reconhece a classe FLOAT.}
+\label{fig:afd-float}
+\end{figure}
+
+
+% ==========================================
+% DIAGRAMA DE OPERADORES
+% ==========================================
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}[
+    on grid,
+    auto,
+    node distance=1.2cm and 2.8cm,
+    every state/.style={
+        draw,
+        circle,
+        minimum size=0.9cm,
+        inner sep=0pt,
+        font=\small
+    },
+    >={Stealth[length=2mm]},
+    shorten >=1pt,
+    font=\small,
+    scale=0.9,
+    transform shape
+]
+
+\node[state, accepting] (mais) {$q_5$};
+\node[state, accepting, below=of mais] (menos) {$q_6$};
+\node[state, accepting, below=of menos] (ast) {$q_4$};
+\node[state, accepting, below=of ast] (barra) {$q_7$};
+\node[state, accepting, below=of barra] (pct) {$q_3$};
+\node[state, accepting, below=of pct] (igual) {$q_{10}$};
+\node[state, accepting, below=of igual] (menor) {$q_8$};
+\node[state, accepting, below=of menor] (maior) {$q_{12}$};
+
+\node[state, below=of maior] (exc) {$q_1$};
+
+\node[state, initial, initial text={}, left=of pct]
+    (q0) {$q_0$};
+
+\node[state, accepting, right=of igual]
+    (igualigual) {$q_{11}$};
+
+\node[state, accepting, right=of menor]
+    (menorigual) {$q_9$};
+
+\node[state, accepting, right=of maior]
+    (maiorigual) {$q_{13}$};
+
+\node[state, accepting, right=of exc]
+    (diferente) {$q_2$};
+
+\path[->]
+(q0) edge node[pos=0.75] {\texttt{+}} (mais)
+(q0) edge node[pos=0.75] {\texttt{-}} (menos)
+(q0) edge node[pos=0.75] {\texttt{*}} (ast)
+(q0) edge node[pos=0.75] {\texttt{/}} (barra)
+(q0) edge node {\texttt{\%}} (pct)
+(q0) edge node[pos=0.75] {\texttt{=}} (igual)
+(q0) edge node[pos=0.75] {\texttt{<}} (menor)
+(q0) edge node[pos=0.75] {\texttt{>}} (maior)
+(q0) edge node[pos=0.75] {\texttt{!}} (exc)
+
+(igual) edge node {\texttt{=}} (igualigual)
+(menor) edge node {\texttt{=}} (menorigual)
+(maior) edge node {\texttt{=}} (maiorigual)
+(exc) edge node {\texttt{=}} (diferente);
+
+\end{tikzpicture}
+
+\caption{AFD que reconhece a classe OPERADOR. O estado de erro $q_d$ e as
+transições que levam a ele foram omitidos para manter a figura legível: por
+construção, toda transição não desenhada leva a $q_d$, o que mantém $\delta$
+total, com $15 \times 9 = 135$ transições. O estado $q_1$ é o único não final
+da árvore, pois \texttt{!} sozinho não é um operador da linguagem.}
+
+\label{fig:afd-operador}
+\end{figure}
+
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}[
+    ->,
+    >=Stealth,
+    every state/.style={
+        draw,
+        circle,
+        minimum size=1cm
+    },
+    font=\small
+]
+
+
+\node[state, initial] (q0) at (0,0) {$q_0$};
+
+\node[state, accepting] (q1) at (3,3) {$q_1$};
+\node[state, accepting] (q2) at (3,1) {$q_2$};
+\node[state, accepting] (q3) at (3,-1) {$q_3$};
+\node[state, accepting] (q4) at (3,-3) {$q_4$};
+
+\node[state] (qd) at (7,0) {$q_d$};
+
+
+\draw (q0) -- node[above, sloped] {\texttt{(}} (q1);
+\draw (q0) -- node[above, sloped] {\texttt{)}} (q2);
+\draw (q0) -- node[below, sloped] {\texttt{,}} (q3);
+\draw (q0) -- node[below,] {\texttt{;}} (q4);
+
+
+\draw (q1) to[bend left=15]
+    node[above] {$\Sigma_d$} (qd);
+
+\draw (q2) to[bend left=8]
+    node[above] {$\Sigma_d$} (qd);
+
+\draw (q3) to[bend left=15]
+    node[below] {$\Sigma_d$} (qd);
+
+\draw (q4) to[bend left=15]
+    node[below] {$\Sigma_d$} (qd);
+
+
+\draw (qd) edge[loop right]
+    node[right] {$\Sigma_d$} (qd);
+
+\end{tikzpicture}
+
+\caption{AFD que reconhece a classe DELIMITADOR. O alfabeto $\Sigma_d$
+é formado pelos quatro delimitadores da linguagem: \texttt{(}, \texttt{)},
+\texttt{;} e \texttt{,}. Toda transição não desenhada leva a $q_d$, e o laço
+em $q_d$ representa os símbolos de $\Sigma_d$. Assim, a função de transição
+é total, com $6 \times 4 = 24$ transições.}
+\label{fig:afd-delimitador}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ->, >=Stealth, every state/.style={draw,circle,minimum size=0.95cm,inner sep=2pt},
+    font=\small
+]
+\node[state,initial,initial text={}] (q0) at (0,0) {$q_0$};
+\node[state] (q1) at (2,2) {$q_1$};
+\node[state] (q2) at (4,2) {$q_2$};
+\node[state,accepting] (q3) at (6,2) {$q_3$};
+\node[state] (q4) at (2,0) {$q_4$};
+\node[state,accepting] (q5) at (4,0) {$q_5$};
+\node[state] (q6) at (6,0) {$q_6$};
+\node[state] (q7) at (8,0) {$q_7$};
+\node[state,accepting] (q8) at (10,0) {$q_8$};
+\node[state] (q9) at (2,-2) {$q_9$};
+\node[state] (q10) at (4,-2) {$q_{10}$};
+\node[state,accepting] (q11) at (6,-2) {$q_{11}$};
+\node[state] (qd) at (10,-2) {$q_d$};
+\path
+(q0) edge node[above,sloped] {f} (q1)
+(q1) edge node[above] {i} (q2)
+(q2) edge node[above] {m} (q3)
+(q0) edge node[above] {s} (q4)
+(q4) edge node[above] {e} (q5)
+(q5) edge node[above] {n} (q6)
+(q6) edge node[above] {a} (q7)
+(q7) edge node[above] {o} (q8)
+(q0) edge node[below,sloped] {v} (q9)
+(q9) edge node[above] {a} (q10)
+(q10) edge node[above] {r} (q11)
+(qd) edge[loop right] node {$\Sigma_{pc}$} (qd);
+\end{tikzpicture}
+\caption{AFD que reconhece a classe PALAVRA\_CHAVE. Toda transição não desenhada leva a $q_d$. O laço em $q_d$ representa todo o alfabeto $\Sigma_{pc}=\{a,e,f,i,m,n,o,r,s,v\}$. Assim, $\delta$ é total, com $13\times10=130$ transições.}
+\label{fig:afd-palavra-chave}
+\end{figure}
+
+\FloatBarrier
+
+\FloatBarrier
