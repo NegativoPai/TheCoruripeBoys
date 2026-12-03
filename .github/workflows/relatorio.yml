@@ -1,0 +1,32 @@
+name: Compila o relatorio
+
+on:
+  push:
+    paths:
+      - "relatorio/**"
+      - ".github/workflows/relatorio.yml"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixa o repositorio
+        uses: actions/checkout@v4
+
+      # O latexmk resolve sozinho a ordem pdflatex, bibtex, pdflatex, pdflatex,
+      # que e necessaria para os numeros das referencias assentarem.
+      - name: Compila o relatorio
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: relatorio
+          root_file: relatorio.tex
+
+      - name: Publica o PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-pdf
+          path: relatorio/relatorio.pdf
+          if-no-files-found: error
