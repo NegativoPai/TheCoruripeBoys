@@ -69,12 +69,20 @@ responsabilidade de [EdisonC-Dev](https://github.com/EdisonC-Dev).
 ## Estrutura
 
 ```text
-docs/         regras da mini-linguagem
-exemplos/     programas de exemplo em Coruripe
-geradas/      saída de script, não editar à mão
-simulador/    classe AFD, os seis autômatos e o scanner
-testes/       suíte de testes
+docs/            regras da mini-linguagem
+exemplos/        programas de exemplo em Coruripe
+diagramas/       autômatos em TikZ, usados pelos slides
+relatorio/       relatório em LaTeX
+  secoes/        uma seção por arquivo
+  tabelas.tex    saída de script, não editar à mão
+simulador/       classe AFD, os seis autômatos e o scanner
+slides/          apresentação em Beamer
+testes/          suíte de testes
 ```
+
+O PDF do relatório é compilado pelo GitHub Actions a cada alteração em
+`relatorio/`. Para baixar, abra a aba **Actions**, escolha a execução mais
+recente e pegue o artefato `relatorio-pdf`. Não é preciso instalar LaTeX.
 
 ## Como executar
 
@@ -121,7 +129,7 @@ Aplicar o algoritmo de minimização e imprimir os passos:
 python -m simulador.minimizar
 ```
 
-Gerar as tabelas de transição em LaTeX em `geradas/tabelas.tex`:
+Gerar as tabelas de transição em LaTeX em `relatorio/tabelas.tex`:
 
 ```bash
 python -m simulador.tabela_latex
