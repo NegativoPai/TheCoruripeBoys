@@ -1,0 +1,89 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+
+% Pacotes exigidos pelo enunciado do trabalho
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{standalone}
+\usepackage{float}
+\usepackage{placeins}   
+\usetikzlibrary{automata, positioning, arrows.meta}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  captionpos=b
+}
+
+\sloppy
+
+\title{O Compilador Mínimo: Modelagem de um Reconhecedor Léxico
+       para a Mini-Linguagem Coruripe}
+
+\author{João Manoel da Silva Santos\inst{1},
+        William Ângelo Ribeiro Santos\inst{1},\\
+        Ivan Pedro Batista dos Santos\inst{1},
+        Thallys Deryck Azevedo da Silva\inst{1},\\
+        Edison Campos Cavalcante\inst{1},
+        José Gustavo Tenório Guimarães\inst{1}}
+
+\address{Curso de Ciencias da Computação -- Centro Universitário Maurício de Nassau (UNINASSAU)\\
+  Maceió -- AL -- Brasil
+  \email{...@...}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  Texto em inglês, no máximo 10 linhas.
+\end{abstract}
+
+\begin{resumo}
+  Texto em português, no máximo 10 linhas.
+\end{resumo}
+
+\section{Introdução}
+\label{sec:introducao}
+\input{secoes/01-introducao}
+
+\section{A Mini-Linguagem}
+\label{sec:linguagem}
+\input{secoes/02-linguagem}
+
+\section{Definição Formal dos Autômatos}
+\label{sec:definicao-formal}
+\input{secoes/03-definicao-formal}
+\input{tabelas}
+\FloatBarrier
+\section{Diagramas de Transição}
+\label{sec:diagramas}
+\input{secoes/04-diagramas}
+
+\section{Minimização}
+\label{sec:minimizacao}
+\input{secoes/05-minimizacao}
+
+\section{Implementação}
+\label{sec:implementacao}
+\input{secoes/06-implementacao}
+
+\section{Conclusão}
+\label{sec:conclusao}
+\input{secoes/07-conclusao}
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}

@@ -1,0 +1,34 @@
+A análise léxica é uma das etapas iniciais do processo de
+compilação, sendo responsável por identificar e classificar
+as sequências de caracteres presentes em um código-fonte.
+Nessa etapa, o texto de entrada é convertido em unidades
+chamadas tokens, que posteriormente podem ser utilizadas
+pelas demais etapas do compilador.
+
+Os autômatos finitos determinísticos (AFDs) desempenham
+um papel importante nesse processo, pois permitem representar
+formalmente os padrões utilizados no reconhecimento de
+diferentes classes de tokens.
+
+Este trabalho tem como objetivo desenvolver um reconhecedor
+léxico para a mini-linguagem Coruripe, utilizando seis
+autômatos finitos determinísticos responsáveis pelo
+reconhecimento de identificadores, números inteiros,
+números de ponto flutuante, delimitadores, operadores
+e palavras-chave.
+
+Além da modelagem formal dos autômatos, o trabalho apresenta
+uma implementação em Python, permitindo verificar o
+reconhecimento das entradas, a validade das funções de
+transição e a resolução de ambiguidades entre as classes
+de tokens.
+
+O restante deste trabalho está organizado da seguinte forma:
+a Seção~\ref{sec:linguagem} apresenta a especificação da
+mini-linguagem; a Seção~\ref{sec:definicao-formal} descreve
+a definição formal dos autômatos; a Seção~\ref{sec:diagramas}
+apresenta os diagramas de transição; a
+Seção~\ref{sec:minimizacao} aborda a minimização dos autômatos;
+a Seção~\ref{sec:implementacao} apresenta a implementação
+e os resultados obtidos; e, por fim, a
+Seção~\ref{sec:conclusao} apresenta as considerações finais.
