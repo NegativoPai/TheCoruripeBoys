@@ -1,0 +1,60 @@
+Este trabalho modelou formalmente e implementou um reconhecedor
+léxico para a mini-linguagem Coruripe, organizado em seis autômatos
+finitos determinísticos, um para cada classe de token definida na
+Seção~\ref{sec:linguagem}.
+
+A especificação formal apresentada na Seção~\ref{sec:definicao-formal}
+reuniu, ao todo, 47 estados e 584 transições. Para cada autômato,
+verificou-se que a função de transição é total, isto é, que existe
+exatamente um estado de destino para cada par pertencente a
+$Q \times \Sigma$. Essa propriedade foi obtida pela introdução de um
+estado de erro absorvente $q_d$ em todos os autômatos, e não apenas
+afirmada no texto: ela é conferida automaticamente pelo método
+\texttt{validar} descrito na Seção~\ref{sec:implementacao}, que devolve
+lista vazia de violações para os seis autômatos.
+
+A aplicação do algoritmo de minimização, na
+Seção~\ref{sec:minimizacao}, reduziu o conjunto total de 47 para 32
+estados, uma diminuição de 15 estados. O resultado foi desigual entre
+os autômatos, e é essa diferença que se mostrou mais instrutiva. Os
+autômatos de identificadores, inteiros e números de ponto flutuante já
+eram mínimos, o que indica que foram construídos sem estados
+redundantes. Os demais apresentaram reduções, com destaque para o
+autômato de operadores, que passou de quinze para cinco estados. A
+origem dessas fusões não é acidental: ela está na forma como os
+autômatos de cadeias literais foram construídos, por meio de uma
+\textit{trie} de prefixos, estrutura que naturalmente cria estados
+distintos para prefixos diferentes que, do ponto de vista da linguagem
+reconhecida, são equivalentes.
+
+A implementação em Python cumpriu dois papéis. O primeiro foi servir de
+verificação da própria formalização, já que a classe \texttt{AFD}
+recebe no construtor exatamente os cinco componentes da quíntupla, o
+que torna o objeto executável uma transcrição direta da definição
+matemática. O segundo foi evidenciar a distância entre reconhecer uma
+cadeia e analisar um texto: um autômato isolado responde se uma cadeia
+inteira pertence à sua linguagem, enquanto um analisador léxico precisa
+decidir, a cada posição do texto, qual é o maior prefixo aceito e qual
+classe tem prioridade em caso de empate. Foi para cobrir essa distância
+que as regras R1, R2 e R3 foram especificadas e implementadas. A suíte
+de 125 casos de teste cobre as seis classes, a validade das quíntuplas
+e o analisador completo, e o programa de exemplo é tokenizado em 32
+tokens corretamente classificados, com linha e coluna registradas.
+
+Entre as limitações do trabalho, cabe registrar que a mini-linguagem
+restringe os identificadores ao alfabeto ASCII, sem acentuação ou
+cedilha, e que os literais numéricos não contemplam notação científica
+nem separadores de milhar. Essas restrições foram adotadas de forma
+deliberada, para manter os autômatos em um tamanho que permitisse
+desenhá-los e minimizá-los manualmente, mas ampliá-las exigiria apenas
+estender os alfabetos e as funções de transição correspondentes, sem
+alterar a estrutura da solução.
+
+Como desdobramento natural, o reconhecedor construído aqui é a primeira
+etapa de um compilador: a sequência de tokens que ele produz é
+exatamente a entrada esperada por um analisador sintático, que
+verificaria se essa sequência obedece a uma gramática livre de
+contexto. O trabalho confirma, assim, o papel dos autômatos finitos
+determinísticos como ferramenta adequada ao nível léxico, tanto pela
+simplicidade da sua definição quanto pela possibilidade de verificar
+formalmente as suas propriedades.

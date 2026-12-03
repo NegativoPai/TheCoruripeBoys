@@ -1,0 +1,240 @@
+\subsection{Estrutura do simulador}
+
+O simulador foi escrito em Python e organizado em torno de uma única
+classe, \texttt{AFD}, que recebe no construtor exatamente os cinco
+elementos da definição formal.
+
+\begin{lstlisting}[caption={Construtor da classe AFD}]
+class AFD:
+    def __init__(self, estados, alfabeto, transicoes,
+                 estado_inicial, estados_finais, token):
+        self.estados = set(estados)
+        self.alfabeto = set(alfabeto)
+        self.transicoes = transicoes
+        self.estado_inicial = estado_inicial
+        self.estados_finais = set(estados_finais)
+        self.token = token
+        self.rotulos = {}
+        self.mortos = self.calcular_mortos()
+\end{lstlisting}
+
+A correspondência com a quíntupla $M = (Q, \Sigma, \delta, q_0, F)$ é
+direta: os cinco primeiros parâmetros são os cinco componentes. O objeto
+Python não é uma implementação inspirada na definição formal, é a própria
+definição formal em forma executável. O parâmetro \texttt{token} guarda o
+nome da classe reconhecida, e os dois últimos atributos são auxiliares,
+discutidos adiante.
+
+A função de transição $\delta$ é representada por um dicionário cuja
+chave é o par $(q, a)$ e cujo valor é o estado de destino. Isso torna o
+autômato dirigido por tabela: alterar o autômato significa alterar dados,
+não lógica.
+
+\subsection{Reconhecimento de uma cadeia}
+
+O método \texttt{reconhecer} percorre a cadeia de entrada aplicando
+$\delta$ a cada símbolo, a partir de $q_0$.
+
+\begin{lstlisting}[caption={Reconhecimento de uma cadeia}]
+def reconhecer(self, cadeia):
+    estado = self.estado_inicial
+
+    for caractere in cadeia:
+        if caractere not in self.alfabeto:
+            return None
+
+        estado = self.transicoes.get((estado, caractere))
+
+        if estado is None:
+            return None
+
+    if estado in self.estados_finais:
+        return self.token
+
+    return None
+\end{lstlisting}
+
+A cadeia é aceita quando, após consumir todos os símbolos, o autômato se
+encontra em um estado pertencente a $F$. O método devolve o nome da
+classe de token reconhecida, ou \texttt{None} em caso de rejeição.
+
+\subsection{Verificação automática da definição formal}
+
+Um autômato finito determinístico exige que $\delta$ seja uma função
+\emph{total}: para todo par $(q, a) \in Q \times \Sigma$ deve existir
+exatamente um estado de destino. Em uma implementação baseada em
+dicionário, a ausência de uma chave não produz erro, apenas rejeita a
+cadeia. O autômato funcionaria mesmo com $\delta$ incompleta, mas
+deixaria de satisfazer a definição.
+
+Para evitar essa divergência entre o código e a formalização, a classe
+implementa o método \texttt{validar}, que confere as quatro condições da
+definição. O trecho abaixo mostra a verificação de totalidade.
+
+\begin{lstlisting}[caption={Verificação da totalidade de $\delta$}]
+for estado in sorted(self.estados):
+    for simbolo in sorted(self.alfabeto):
+        if (estado, simbolo) not in self.transicoes:
+            problemas.append(f"falta delta({estado}, {simbolo!r})")
+\end{lstlisting}
+
+O método devolve a lista de violações encontradas; uma lista vazia
+significa que a quíntupla está bem formada. Os seis autômatos
+apresentados neste trabalho devolvem lista vazia.
+
+\subsection{Construção dos autômatos de palavras}
+
+As classes PALAVRA\_CHAVE, OPERADOR e DELIMITADOR reconhecem conjuntos
+finitos de cadeias literais. Em vez de três implementações separadas, os
+três são construídos pela mesma função, que monta uma \emph{trie}: cada
+prefixo distinto das palavras do conjunto dá origem a um estado.
+
+\begin{lstlisting}[caption={Construção da trie}]
+for palavra in sorted(palavras):
+    for tamanho in range(1, len(palavra) + 1):
+        prefixo = palavra[:tamanho]
+
+        if prefixo not in nomes:
+            contador += 1
+            nomes[prefixo] = f"q{contador}"
+            estados.add(nomes[prefixo])
+
+        origem = nomes[prefixo[:-1]]
+        transicoes[(origem, prefixo[-1])] = nomes[prefixo]
+
+    finais.add(nomes[palavra])
+\end{lstlisting}
+
+Após a construção dos estados, toda transição não definida é direcionada
+ao estado de erro $q_d$, o que garante a totalidade de $\delta$.
+
+As palavras \texttt{se} e \texttt{senao} compartilham prefixo, de modo que
+o estado correspondente a \texttt{se} é também um estado final e possui
+transição de saída. É essa estrutura que dá origem às classes de
+equivalência tratadas na Seção~\ref{sec:minimizacao}.
+
+\subsection{Casamento mais longo}
+
+Um autômato isolado responde se uma cadeia inteira pertence à linguagem.
+Um analisador léxico precisa de outra operação: dada uma posição no
+texto, qual é o maior prefixo aceito a partir dali. É essa operação que
+implementa a regra R1 da especificação.
+
+\begin{lstlisting}[caption={Casamento mais longo}]
+def prefixo_mais_longo(self, texto, inicio=0):
+    estado = self.estado_inicial
+    posicao = inicio
+    fim = -1
+
+    while posicao < len(texto):
+        caractere = texto[posicao]
+
+        if caractere not in self.alfabeto:
+            break
+
+        proximo = self.transicoes.get((estado, caractere))
+
+        if proximo is None or proximo in self.mortos:
+            break
+
+        estado = proximo
+        posicao += 1
+
+        if estado in self.estados_finais:
+            fim = posicao
+
+    if fim == -1:
+        return None
+
+    return fim
+\end{lstlisting}
+
+A variável \texttt{fim} registra a última posição em que o autômato
+esteve em um estado final. É ela que permite retroceder: ao ler
+\texttt{nome@}, o autômato avança até o símbolo \texttt{@}, falha, mas
+devolve a posição~4, porque registrou a aceitação em \texttt{nome}.
+
+A condição \texttt{proximo in self.mortos} interrompe a leitura ao
+alcançar um estado do qual nenhum estado final é atingível. Esses estados
+são obtidos por alcançabilidade reversa a partir de $F$, no método
+\texttt{calcular\_mortos}. Sem essa interrupção, o analisador percorreria
+o restante do texto a cada token, com custo quadrático no tamanho da
+entrada.
+
+\subsection{Resolução de ambiguidades}
+
+Cada classe de token possui seu próprio AFD. Em uma mesma posição do
+texto, mais de um deles pode aceitar. O analisador consulta todos e
+seleciona o resultado segundo as regras R1 e R2.
+
+\begin{lstlisting}[caption={Seleção do token}]
+for automato in automatos:
+    fim = automato.prefixo_mais_longo(texto, posicao)
+
+    if fim is not None and fim > melhor_fim:
+        melhor_fim = fim
+        melhor_automato = automato
+\end{lstlisting}
+
+A comparação estrita \texttt{fim > melhor\_fim} faz com que, em caso de
+empate no comprimento, vença o primeiro autômato da lista. A ordem da
+lista é, portanto, a própria ordem de prioridade da regra R2 — não existe
+código de desempate separado.
+
+Quando nenhum autômato aceita ao menos um símbolo, o analisador lança um
+erro léxico informando a linha e a coluna da ocorrência, conforme a regra
+R3.
+
+\begin{table}[htb]
+\centering
+\caption{Resolução de ambiguidades}
+\label{tab:ambiguidades}
+\begin{tabular}{llll}
+\hline
+Entrada & Classes que aceitam & Vencedora & Regra \\
+\hline
+\texttt{se} & palavra-chave (2), identificador (2) & PALAVRA\_CHAVE & R2 \\
+\texttt{sentinela} & palavra-chave (2), identificador (9) & IDENTIFICADOR & R1 \\
+\texttt{>=} & operador (1), operador (2) & \texttt{>=} & R1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Resultados}
+
+A suíte de testes contém 125 casos, organizados por classe de token e
+pelo analisador completo. Todos são executados por um único comando, que
+devolve código de saída zero apenas se todos passarem.
+
+\begin{table}[htb]
+\centering
+\caption{Casos de teste por conjunto}
+\label{tab:testes}
+\begin{tabular}{lr}
+\hline
+Conjunto & Casos \\
+\hline
+Validação das tuplas & 24 \\
+Identificadores & 13 \\
+Inteiros & 14 \\
+Floats & 15 \\
+Palavras-chave & 14 \\
+Operadores & 17 \\
+Delimitadores & 9 \\
+Analisador completo & 19 \\
+\hline
+Total & 125 \\
+\hline
+\end{tabular}
+\end{table}
+
+O conjunto de validação verifica, para cada autômato, que a quíntupla
+está bem formada, que $|Q|$ e $|\Sigma|$ correspondem aos valores
+declarados na especificação, que $\delta$ possui exatamente
+$|Q| \times |\Sigma|$ transições e que todos os estados são alcançáveis a
+partir de $q_0$.
+
+Os testes do analisador completo cobrem as três regras de desambiguação e
+o tratamento de erro. Aplicado ao programa de exemplo da
+Seção~\ref{sec:linguagem}, o analisador produz 32 tokens, classificados
+corretamente e com linha e coluna registradas.
