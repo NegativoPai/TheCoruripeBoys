@@ -45,25 +45,25 @@ Montagem dos slides em Beamer|[Thallys013](https://github.com/Thallys013)
 
 ## Seções do relatório
 
-Cada integrante escreve pelo menos uma seção do relatório no Overleaf, de forma
-que todos produzam texto em LaTeX. Cada seção tem um único autor, o que evita
-conflito de edição no mesmo arquivo.
+Cada integrante escreve pelo menos uma seção do relatório, de forma que todos
+produzam texto em LaTeX. Cada seção tem um único autor, o que evita conflito de
+edição no mesmo arquivo, e faz a autoria aparecer no histórico do Git.
 
 <div align="center">
 
 Arquivo|Seção|Autor
 |-----|-----|-----
-`secoes/01-introducao.tex`|Introdução|[EdisonC-Dev](https://github.com/EdisonC-Dev)
-`secoes/02-linguagem.tex`|A Mini-Linguagem|[Thallys013](https://github.com/Thallys013)
-`secoes/03-definicao-formal.tex`|Definição Formal dos Autômatos|[williamalcai](https://github.com/williamalcai)
-`secoes/04-diagramas.tex`|Diagramas de Transição|[IvanDev404](https://github.com/IvanDev404)
-`secoes/05-minimizacao.tex`|Minimização|[Gustavo9291](https://github.com/Gustavo9291)
-`secoes/06-implementacao.tex`|Implementação|[NegativoPai](https://github.com/NegativoPai)
-`secoes/07-conclusao.tex`|Conclusão|[NegativoPai](https://github.com/NegativoPai)
+`relatorio/secoes/01-introducao.tex`|Introdução|[EdisonC-Dev](https://github.com/EdisonC-Dev)
+`relatorio/secoes/02-linguagem.tex`|A Mini-Linguagem|[Thallys013](https://github.com/Thallys013)
+`relatorio/secoes/03-definicao-formal.tex`|Definição Formal dos Autômatos|[williamalcai](https://github.com/williamalcai)
+`relatorio/secoes/04-diagramas.tex`|Diagramas de Transição|[IvanDev404](https://github.com/IvanDev404)
+`relatorio/secoes/05-minimizacao.tex`|Minimização|[Gustavo9291](https://github.com/Gustavo9291)
+`relatorio/secoes/06-implementacao.tex`|Implementação|[NegativoPai](https://github.com/NegativoPai)
+`relatorio/secoes/07-conclusao.tex`|Conclusão|[NegativoPai](https://github.com/NegativoPai)
 
 </div>
 
-O documento principal `relatorio.tex`, o preâmbulo e a integração das seções são
+O documento principal `relatorio/relatorio.tex`, o preâmbulo e a integração das seções são
 responsabilidade de [EdisonC-Dev](https://github.com/EdisonC-Dev).
 
 ## Estrutura
@@ -111,6 +111,19 @@ Rodar um teste isolado:
 ```bash
 python -m testes.teste_scanner
 ```
+
+## Compilar os slides
+
+Os slides carregam os diagramas com `\input{diagramas/...}`, e esse caminho é
+resolvido a partir do diretório onde o comando roda. Por isso a compilação tem
+que sair da **raiz do repositório**, nunca de dentro de `slides/`:
+
+```bash
+latexmk -pdf slides/apresentacao.tex
+```
+
+Quem alterar `slides/apresentacao.tex` precisa recompilar e commitar o PDF
+junto, senão o `slides/apresentacao.pdf` do repositório fica defasado.
 
 ## Ferramentas de apoio
 
