@@ -1,564 +1,623 @@
 
-\section{Definição Formal dos Autômatos}
-\label{sec:definicao-formal}
+% ================================================
+% DEFINICAO FORMAL DOS AUTOMATOS
+% ================================================
 
-O analisador léxico da mini-linguagem Coruripe é constituído
-por seis Autômatos Finitos Determinísticos (AFDs), responsáveis
-pelo reconhecimento e pela classificação dos tokens presentes
-no código-fonte.
+O analisador léxico da mini-linguagem Coruripe é composto
+por seis Autômatos Finitos Determinísticos (AFDs), cada um
+responsável pelo reconhecimento de uma classe de tokens.
 
-Formalmente, um Autômato Finito Determinístico é representado
-pela quíntupla:
+Formalmente, um AFD é definido pela quíntupla:
 
 \[
-M = (Q, \Sigma, \delta, q_0, F)
+    M=(Q,\Sigma,\delta,q_0,F)
 \]
 
 em que:
 
 \begin{itemize}
     \item $Q$: conjunto finito de estados;
-    \item $\Sigma$: alfabeto finito de símbolos de entrada;
-    \item $\delta: Q \times \Sigma \rightarrow Q$:
-    função de transição total;
-    \item $q_0 \in Q$: estado inicial;
-    \item $F \subseteq Q$: conjunto de estados finais
-    ou de aceitação.
+    \item $\Sigma$: alfabeto finito de entrada;
+    \item $\delta$: função de transição;
+    \item $q_0$: estado inicial, pertencente a $Q$;
+    \item $F$: conjunto de estados finais, sendo
+    $F\subseteq Q$.
 \end{itemize}
 
-Cada autômato possui uma função de transição determinística,
-na qual existe exatamente um estado de destino para cada
-combinação de estado e símbolo pertencente ao alfabeto.
+A função de transição é definida por:
 
-Os autômatos também possuem um estado de erro, representado
-por $q_d$, responsável por receber as transições que não
-correspondem aos padrões válidos de reconhecimento. Esse
-estado possui transições para si próprio para todos os
-símbolos do respectivo alfabeto.
+\[
+    \delta:Q\times\Sigma\rightarrow Q
+\]
 
-Os seis autômatos desenvolvidos são responsáveis pelo
-reconhecimento de identificadores, literais inteiros,
-literais de ponto flutuante, operadores, delimitadores
-e palavras-chave.
+Para que a função de transição seja total e
+determinística, deve existir exatamente um estado
+de destino para cada par formado por um estado
+e um símbolo do alfabeto:
 
+\[
+    \forall q\in Q,\ \forall a\in\Sigma,\
+    \exists!\,p\in Q:\delta(q,a)=p
+\]
+
+O número de transições necessárias para contemplar
+todos os pares do domínio é dado por:
+
+\[
+    |Q|\times|\Sigma|
+\]
+
+Todos os autômatos apresentados possuem um estado
+de erro $q_d$, não final e absorvente, definido por:
+
+\[
+    \forall a\in\Sigma,\quad\delta(q_d,a)=q_d
+\]
+
+Nas tabelas de transição, o símbolo $\rightarrow$
+indica o estado inicial, enquanto o símbolo $*$
+indica um estado final.
+
+Quando uma coluna representa um grupo de símbolos,
+cada elemento desse grupo possui individualmente
+a mesma transição indicada na tabela.
+
+
+% ================================================
+% IDENTIFICADORES
+% ================================================
 
 \subsection{AFD de Identificadores}
 
-O autômato de identificadores é responsável por reconhecer
-nomes de variáveis e outros identificadores presentes na
-mini-linguagem Coruripe.
+O autômato de identificadores reconhece sequências
+iniciadas por uma letra do alfabeto ASCII ou pelo
+caractere sublinhado, seguidas por zero ou mais
+letras, dígitos ou caracteres sublinhados.
 
 Sua definição formal é dada por:
 
 \[
-M_{id} = (Q, \Sigma, \delta, q_0, F)
+    M_{\mathrm{id}}=(Q,\Sigma,\delta,q_0,F)
 \]
 
-\begin{itemize}
-    \item $Q = \{q_0, q_1, q_d\}$;
-    
-    \item $\Sigma = L \cup D \cup \{\_\}$, em que
-    $L$ representa as 52 letras maiúsculas e minúsculas
-    do alfabeto ASCII e $D = \{0,1,\ldots,9\}$;
-    
-    \item $q_0$: estado inicial;
-    
-    \item $F = \{q_1\}$;
-    
-    \item $\delta: Q \times \Sigma \rightarrow Q$:
-    função de transição total.
-\end{itemize}
+\begin{align*}
+    Q &= \{q_0,q_1,q_d\} \\
+    L &= \{a,\ldots,z,A,\ldots,Z\} \\
+    D &= \{0,1,2,3,4,5,6,7,8,9\} \\
+    \Sigma &= L\cup D\cup\{\texttt{\_}\} \\
+    F &= \{q_1\}
+\end{align*}
 
-\subsubsection{Descrição dos estados}
+O estado inicial é $q_0$.
+
+\medskip
+\noindent\textbf{Descrição dos estados}
 
 \begin{itemize}
-    \item $q_0$: estado inicial, no qual o autômato
-    aguarda uma letra ou um sublinhado;
-    
-    \item $q_1$: estado de aceitação, que permite
-    a leitura de letras, dígitos e sublinhados;
-    
-    \item $q_d$: estado de erro, alcançado quando
-    o identificador começa com um dígito.
-    Todas as suas transições retornam ao próprio estado.
+    \item $q_0$: estado inicial, no qual nenhum
+    símbolo foi consumido.
+
+    \item $q_1$: estado final que representa
+    um identificador válido.
+
+    \item $q_d$: estado de erro, atingido quando
+    um dígito é consumido no estado inicial.
 \end{itemize}
 
-\subsubsection{Totalidade da função de transição}
+\medskip
+\noindent\textbf{Função de transição}
 
-O autômato possui 3 estados e um alfabeto composto
-por 63 símbolos. Portanto, a quantidade total de
-transições é dada por:
+A função de transição é apresentada na
+Tabela~\ref{tab:afd-identificador}.
+
+O alfabeto possui 52 letras, 10 dígitos e
+um caractere sublinhado, totalizando:
 
 \[
-|Q| \times |\Sigma| = 3 \times 63 = 189
+    |\Sigma|=52+10+1=63
 \]
 
-\subsubsection{Critérios de aceitação e rejeição}
+O número total de transições é:
 
-São aceitos identificadores iniciados por uma letra
-ou sublinhado, seguidos por zero ou mais letras,
-dígitos ou sublinhados.
+\[
+    |Q|\times|\Sigma|=3\times63=189
+\]
 
-\begin{itemize}
-    \item Exemplos aceitos: \texttt{idade},
-    \texttt{valor\_1}, \texttt{\_nome};
-    
-    \item Exemplos rejeitados: \texttt{1idade},
-    \texttt{2valor}, \texttt{123}.
-\end{itemize}
+As duas classes de símbolos representadas na
+tabela possuem, respectivamente, 10 e 53 elementos.
+Essas classes são disjuntas e abrangem todo
+o alfabeto.
 
-A função de transição deste autômato é apresentada
-na Tabela~\ref{tab:afd-identificador}.
+Cada estado possui exatamente uma transição
+para cada símbolo representado:
+
+\[
+    3\times(10+53)=189
+\]
+
+Como todos os estados e símbolos estão contemplados,
+com destinos pertencentes a $Q$, conclui-se que
+$\delta$ é uma função total.
+
+São exemplos de identificadores aceitos
+\texttt{idade}, \texttt{\_total} e
+\texttt{valor123}. Sequências como
+\texttt{123valor} e \texttt{9abc} são rejeitadas
+quando avaliadas como identificadores completos.
 
 
-\subsection{AFD de Inteiros}
+% ================================================
+% NUMEROS INTEIROS
+% ================================================
 
-O autômato de inteiros é responsável por reconhecer
-literais numéricos inteiros não negativos, impedindo
-a presença de zeros à esquerda, exceto quando o
-número é representado exclusivamente pelo dígito zero.
+\subsection{AFD de Números Inteiros}
+
+O autômato de números inteiros reconhece o zero
+isolado e números inteiros positivos sem zeros
+à esquerda. Os sinais aritméticos são reconhecidos
+separadamente pelo autômato de operadores.
 
 Sua definição formal é dada por:
 
 \[
-M_{int} = (Q, \Sigma, \delta, q_0, F)
+    M_{\mathrm{int}}=(Q,\Sigma,\delta,q_0,F)
 \]
 
-\begin{itemize}
-    \item $Q = \{q_0, q_1, q_2, q_d\}$;
+\begin{align*}
+    Q &= \{q_0,q_1,q_2,q_d\} \\
+    \Sigma &= \{0,1,2,3,4,5,6,7,8,9\} \\
+    F &= \{q_1,q_2\}
+\end{align*}
 
-    \item $\Sigma = \{0,1,2,3,4,5,6,7,8,9\}$;
+O estado inicial é $q_0$.
 
-    \item $q_0$: estado inicial;
-
-    \item $F = \{q_1, q_2\}$;
-
-    \item $\delta: Q \times \Sigma \rightarrow Q$:
-    função de transição total.
-\end{itemize}
-
-\subsubsection{Descrição dos estados}
+\medskip
+\noindent\textbf{Descrição dos estados}
 
 \begin{itemize}
-    \item $q_0$: estado inicial, responsável pela
-    leitura do primeiro dígito;
+    \item $q_0$: estado inicial, no qual nenhum
+    símbolo foi consumido.
 
-    \item $q_1$: estado de aceitação que reconhece
-    exclusivamente o número zero. A leitura de
-    qualquer dígito adicional conduz ao estado de erro;
+    \item $q_1$: estado final que reconhece
+    o zero isolado.
 
-    \item $q_2$: estado de aceitação alcançado pela
-    leitura de um dígito entre 1 e 9, permitindo
-    a leitura de qualquer dígito subsequente;
+    \item $q_2$: estado final que reconhece
+    números inteiros positivos sem zeros à esquerda.
 
-    \item $q_d$: estado de erro, no qual todas as
-    transições retornam ao próprio estado.
+    \item $q_d$: estado de erro, atingido quando
+    um dígito adicional é consumido após o zero isolado.
 \end{itemize}
 
-\subsubsection{Totalidade da função de transição}
+\medskip
+\noindent\textbf{Função de transição}
 
-O autômato possui 4 estados e um alfabeto composto
-por 10 símbolos. Dessa forma, a quantidade total
-de transições é dada por:
+A função de transição é apresentada na
+Tabela~\ref{tab:afd-inteiro}.
+
+O número total de transições é:
 
 \[
-|Q| \times |\Sigma| = 4 \times 10 = 40
+    |Q|\times|\Sigma|=4\times10=40
 \]
 
-\subsubsection{Critérios de aceitação e rejeição}
+As colunas da tabela representam o símbolo zero
+e o conjunto dos dígitos de 1 a 9.
 
-São aceitas cadeias formadas exclusivamente pelo
-dígito zero ou iniciadas por um dígito entre 1 e 9,
-seguido por zero ou mais dígitos.
+Essas classes são disjuntas e abrangem todo
+o alfabeto. Cada estado possui exatamente
+uma transição definida para cada símbolo:
 
-\begin{itemize}
-    \item Exemplos aceitos: \texttt{0},
-    \texttt{15}, \texttt{250}, \texttt{1024};
-
-    \item Exemplos rejeitados: \texttt{01},
-    \texttt{007}, \texttt{00}, \texttt{3.14}.
-\end{itemize}
-
-A rejeição refere-se ao reconhecimento da cadeia
-completa pelo AFD de inteiros, não necessariamente
-ao comportamento do scanner durante a tokenização.
-
-A função de transição deste autômato é apresentada
-na Tabela~\ref{tab:afd-inteiro}.
-
-
-
-\subsection{AFD de Ponto Flutuante}
-
-O autômato reconhece literais de ponto flutuante não negativos.
-A parte inteira é zero ou começa com um dígito de 1 a 9.
-Depois do ponto decimal, deve haver pelo menos um dígito.
-
-Sua definição formal é dada por:
 \[
-M_{\mathrm{float}} = (Q, \Sigma, \delta, q_0, F)
+    4\times(1+9)=40
 \]
 
-\begin{itemize}
-    \item $Q = \{q_0,q_1,q_2,q_3,q_4,q_d\}$;
-    \item $\Sigma = \{0,1,\ldots,9,\texttt{.}\}$;
-    \item $q_0$: estado inicial;
-    \item $F = \{q_4\}$;
-    \item $\delta: Q \times \Sigma \rightarrow Q$:
-    função de transição total.
-\end{itemize}
+Como todos os pares de $Q\times\Sigma$ possuem
+exatamente um estado de destino pertencente a $Q$,
+conclui-se que $\delta$ é uma função total.
 
-\subsubsection{Descrição dos estados}
-
-\begin{itemize}
-    \item $q_0$ aguarda o primeiro dígito;
-    \item $q_1$ representa a parte inteira igual a zero e só permite
-    a leitura do ponto;
-    \item $q_2$ representa a parte inteira iniciada por um dígito de 1 a 9
-    e permite dígitos adicionais ou o ponto;
-    \item $q_3$ representa a leitura do ponto e aguarda o primeiro
-    dígito da parte fracionária;
-    \item $q_4$ é o estado de aceitação e permite dígitos adicionais
-    na parte fracionária;
-    \item $q_d$ é o estado de erro.
-\end{itemize}
-
-\subsubsection{Totalidade da função de transição}
-
-O autômato possui 6 estados e 11 símbolos:
-\[
-|Q| \times |\Sigma| = 6 \times 11 = 66
-\]
-
-\subsubsection{Critérios de aceitação e rejeição}
-
-\begin{itemize}
-    \item Exemplos aceitos: \texttt{0.5}, \texttt{1.5} e \texttt{10.25};
-    \item Exemplos rejeitados pelo AFD: \texttt{.5}, \texttt{5.},
-    \texttt{01.5} e \texttt{1..5}.
-\end{itemize}
-
-A função de transição deste autômato é apresentada
-na Tabela~\ref{tab:afd-float}.
+São exemplos de entradas aceitas \texttt{0},
+\texttt{7}, \texttt{10} e \texttt{123}.
+Entradas como \texttt{00}, \texttt{01} e
+\texttt{007} são rejeitadas quando avaliadas
+como um único lexema inteiro.
 
 
-\subsection{AFD de Operadores}
+% ================================================
+% NUMEROS DE PONTO FLUTUANTE
+% ================================================
 
-O autômato de operadores é responsável pelo
-reconhecimento dos operadores aritméticos,
-relacionais e de atribuição presentes na
-mini-linguagem Coruripe.
+\subsection{AFD de Números de Ponto Flutuante}
 
-Os operadores reconhecidos são:
-
-\begin{itemize}
-    \item Aritméticos: \texttt{+}, \texttt{-},
-    \texttt{*}, \texttt{/} e \texttt{\%};
-
-    \item Relacionais: \texttt{==}, \texttt{!=},
-    \texttt{<}, \texttt{<=}, \texttt{>} e
-    \texttt{>=};
-
-    \item Atribuição: \texttt{=}.
-\end{itemize}
+O autômato de números de ponto flutuante reconhece
+literais numéricos compostos por uma parte inteira
+válida, um ponto decimal e pelo menos um dígito
+na parte fracionária.
 
 Sua definição formal é dada por:
 
 \[
-M_{op} = (Q, \Sigma, \delta, q_0, F)
+    M_{\mathrm{float}}=(Q,\Sigma,\delta,q_0,F)
 \]
 
+\begin{align*}
+    Q &= \{q_0,q_1,q_2,q_3,q_4,q_d\} \\
+    \Sigma &= \{0,1,2,3,4,5,6,7,8,9,
+    \texttt{.}\} \\
+    F &= \{q_4\}
+\end{align*}
+
+O estado inicial é $q_0$.
+
+\medskip
+\noindent\textbf{Descrição dos estados}
+
 \begin{itemize}
-    \item $Q = \{q_0,q_1,\ldots,q_{13},q_d\}$;
+    \item $q_0$: estado inicial, no qual nenhum
+    símbolo foi consumido.
 
-    \item $\Sigma = \{+, -, *, /, \%, =, !, <, >\}$;
+    \item $q_1$: representa uma parte inteira
+    igual a zero.
 
-    \item $q_0$: estado inicial;
+    \item $q_2$: representa uma parte inteira
+    iniciada por um dígito de 1 a 9.
 
-    \item $F = \{q_2,q_3,\ldots,q_{13}\}$;
+    \item $q_3$: indica que o ponto decimal foi
+    consumido e que pelo menos um dígito
+    fracionário é esperado.
 
-    \item $\delta: Q \times \Sigma \rightarrow Q$:
-    função de transição total.
+    \item $q_4$: estado final que representa
+    um número de ponto flutuante válido.
+
+    \item $q_d$: estado de erro, atingido por
+    sequências incompatíveis com o formato
+    numérico definido.
 \end{itemize}
 
-\subsubsection{Descrição dos estados}
+\medskip
+\noindent\textbf{Função de transição}
 
-O autômato é construído a partir dos prefixos
-dos operadores válidos da mini-linguagem.
+A função de transição é apresentada na
+Tabela~\ref{tab:afd-float}.
 
-O estado inicial permite a leitura do primeiro
-símbolo de cada operador. Alguns operadores são
-reconhecidos imediatamente, enquanto outros
-necessitam da leitura de um segundo símbolo.
+O alfabeto é composto por dez dígitos e pelo
+ponto decimal, totalizando onze símbolos.
 
-Por exemplo, o símbolo \texttt{=} representa
-um operador de atribuição, mas também pode
-ser seguido por outro símbolo \texttt{=},
-formando o operador relacional \texttt{==}.
-
-Ao ler \texttt{!} no início, o AFD chega ao estado não final $q_1$.
-Somente a leitura de \texttt{=} a partir desse estado leva à aceitação.
-
-O estado de erro $q_d$ recebe as transições
-inválidas e possui transições para si próprio
-para todos os símbolos do alfabeto.
-
-\subsubsection{Totalidade da função de transição}
-
-O autômato possui 15 estados e um alfabeto
-composto por 9 símbolos.
-
-Portanto, a quantidade total de transições
-é dada por:
+O número total de transições é:
 
 \[
-|Q| \times |\Sigma| = 15 \times 9 = 135
+    |Q|\times|\Sigma|=6\times11=66
 \]
 
-\subsubsection{Critérios de aceitação e rejeição}
+As três classes representadas na tabela
+correspondem ao ponto decimal, ao zero e
+aos dígitos de 1 a 9.
 
-São aceitos os operadores listados nesta subseção.
+Essas classes são disjuntas e abrangem
+todo o alfabeto:
 
-\begin{itemize}
-    \item Exemplos aceitos: \texttt{+},
-    \texttt{=}, \texttt{==}, \texttt{!=},
-    \texttt{<=}, \texttt{>=};
+\[
+    6\times(1+1+9)=66
+\]
 
-    \item Exemplos rejeitados: \texttt{!},
-    \texttt{++}, \texttt{--}, \texttt{===}
-    e \texttt{**}.
-\end{itemize}
+Cada estado possui exatamente uma transição
+para cada símbolo, com destino pertencente
+ao conjunto $Q$. Portanto, $\delta$ é total.
 
-Os critérios de rejeição consideram a cadeia
-completa analisada individualmente pelo AFD.
-
-A função de transição deste autômato é apresentada
-na Tabela~\ref{tab:afd-operador}.
+São exemplos de entradas aceitas \texttt{0.5},
+\texttt{1.50} e \texttt{10.25}. Entradas como
+\texttt{.5}, \texttt{5.}, \texttt{01.5} e
+\texttt{1..5} são rejeitadas pelo autômato.
 
 
+% ================================================
+% DELIMITADORES
+% ================================================
 
 \subsection{AFD de Delimitadores}
 
-O autômato de delimitadores é responsável pelo
-reconhecimento dos símbolos utilizados na organização
-e na separação das estruturas sintáticas da
-mini-linguagem Coruripe.
-
-Os delimitadores reconhecidos são:
-
-\begin{itemize}
-    \item Parêntese de abertura: \texttt{(};
-    \item Parêntese de fechamento: \texttt{)};
-    \item Ponto e vírgula: \texttt{;};
-    \item Vírgula: \texttt{,}.
-\end{itemize}
+O autômato de delimitadores reconhece os quatro
+símbolos utilizados para delimitar estruturas
+e separar elementos da mini-linguagem.
 
 Sua definição formal é dada por:
 
 \[
-M_{del} = (Q, \Sigma, \delta, q_0, F)
+    M_{\mathrm{del}}=(Q,\Sigma,\delta,q_0,F)
 \]
 
+\begin{align*}
+    Q &= \{q_0,q_1,q_2,q_3,q_4,q_d\} \\
+    \Sigma &= \{\texttt{(},\texttt{)},
+    \texttt{,},\texttt{;}\} \\
+    F &= \{q_1,q_2,q_3,q_4\}
+\end{align*}
+
+O estado inicial é $q_0$.
+
+\medskip
+\noindent\textbf{Descrição dos estados}
+
 \begin{itemize}
-    \item $Q = \{q_0,q_1,q_2,q_3,q_4,q_d\}$;
-
-    \item $\Sigma = \{\texttt{(},\texttt{)},
-    \texttt{;},\texttt{,}\}$;
-
-    \item $q_0$: estado inicial;
-
-    \item $F = \{q_1,q_2,q_3,q_4\}$;
-
-    \item $\delta: Q \times \Sigma \rightarrow Q$:
-    função de transição total.
+    \item $q_0$: estado inicial.
+    \item $q_1$: reconhece o símbolo \texttt{(}.
+    \item $q_2$: reconhece o símbolo \texttt{)}.
+    \item $q_3$: reconhece o símbolo \texttt{,}.
+    \item $q_4$: reconhece o símbolo \texttt{;}.
+    \item $q_d$: estado de erro, atingido quando
+    um símbolo adicional do alfabeto é consumido
+    após o reconhecimento de um delimitador.
 \end{itemize}
 
-\subsubsection{Descrição dos estados}
+Os estados $q_1$, $q_2$, $q_3$ e $q_4$
+são estados finais.
 
-O estado inicial $q_0$ é responsável pela leitura
-do primeiro símbolo da cadeia.
+\medskip
+\noindent\textbf{Função de transição}
 
-Os estados $q_1$, $q_2$, $q_3$ e $q_4$ são estados
-de aceitação, cada um associado a um dos quatro
-delimitadores reconhecidos.
+A função de transição é apresentada na
+Tabela~\ref{tab:afd-delimitador}.
 
-Como cada delimitador é composto por apenas um
-símbolo, qualquer entrada adicional após alcançar
-um estado de aceitação conduz ao estado de erro.
-
-O estado $q_d$ representa o estado de erro e possui
-transições para si próprio para todos os símbolos
-pertencentes ao alfabeto.
-
-\subsubsection{Totalidade da função de transição}
-
-O autômato possui 6 estados e um alfabeto composto
-por 4 símbolos.
-
-Portanto, a quantidade total de transições é
-dada por:
+O número total de transições é:
 
 \[
-|Q| \times |\Sigma| = 6 \times 4 = 24
+    |Q|\times|\Sigma|=6\times4=24
 \]
 
-\subsubsection{Critérios de aceitação e rejeição}
+A tabela possui seis linhas de estados e quatro
+colunas de símbolos distintos.
 
-São aceitas exclusivamente cadeias compostas
-por um único delimitador válido.
+Cada uma das 24 células contém exatamente
+um estado de destino pertencente a $Q$,
+demonstrando que todos os pares de
+$Q\times\Sigma$ estão contemplados.
+
+Portanto, $\delta$ é uma função total.
+
+Sequências como \texttt{()} e \texttt{;;}
+não são aceitas como um único delimitador,
+embora possam ser reconhecidas pelo analisador
+léxico como tokens separados.
+
+
+% ================================================
+% OPERADORES
+% ================================================
+
+\subsection{AFD de Operadores}
+
+O autômato de operadores reconhece os operadores
+aritméticos, relacionais e de atribuição definidos
+na mini-linguagem Coruripe.
+
+Sua definição formal é dada por:
+
+\[
+    M_{\mathrm{op}}=(Q,\Sigma,\delta,q_0,F)
+\]
+
+\begin{align*}
+    Q &= \{q_0,q_1,q_2,q_3,q_4,q_5,q_6,q_7,\\
+      &\qquad q_8,q_9,q_{10},q_{11},q_{12},
+      q_{13},q_d\} \\
+    \Sigma &= \{\texttt{!},\texttt{\%},
+    \texttt{*},\texttt{+},\texttt{-},
+    \texttt{/},\texttt{\textless{}},
+    \texttt{=},\texttt{\textgreater{}}\} \\
+    F &= \{q_2,q_3,q_4,q_5,q_6,q_7,q_8,\\
+      &\qquad q_9,q_{10},q_{11},q_{12},q_{13}\}
+\end{align*}
+
+O estado inicial é $q_0$.
+
+\medskip
+\noindent\textbf{Descrição dos estados}
 
 \begin{itemize}
-    \item Exemplos aceitos: \texttt{(},
-    \texttt{)}, \texttt{;} e \texttt{,};
+    \item $q_0$: estado inicial.
 
-    \item Exemplos rejeitados: \texttt{()},
-    \texttt{;;}, \texttt{,,}, \texttt{\{}
-    e \texttt{\}}.
+    \item $q_1$: representa a leitura de
+    \texttt{!}, aguardando o símbolo
+    \texttt{=}.
+
+    \item $q_2$: reconhece \texttt{!=}.
+
+    \item $q_3$: reconhece \texttt{\%}.
+
+    \item $q_4$: reconhece \texttt{*}.
+
+    \item $q_5$: reconhece \texttt{+}.
+
+    \item $q_6$: reconhece \texttt{-}.
+
+    \item $q_7$: reconhece \texttt{/}.
+
+    \item $q_8$: reconhece \texttt{\textless{}},
+    podendo receber \texttt{=} como continuação.
+
+    \item $q_9$: reconhece \texttt{\textless{}=}.
+
+    \item $q_{10}$: reconhece \texttt{=},
+    podendo receber outro \texttt{=}.
+
+    \item $q_{11}$: reconhece \texttt{==}.
+
+    \item $q_{12}$: reconhece \texttt{\textgreater{}},
+    podendo receber \texttt{=} como continuação.
+
+    \item $q_{13}$: reconhece \texttt{\textgreater{}=}.
+
+    \item $q_d$: estado de erro, atingido por
+    combinações de símbolos que não correspondem
+    a operadores válidos nem a seus prefixos.
 \end{itemize}
 
-A rejeição de uma cadeia composta por múltiplos
-delimitadores refere-se ao reconhecimento individual
-pelo AFD, pois o scanner pode reconhecer cada
-delimitador como um token independente.
+Os estados $q_0$, $q_1$ e $q_d$ não são finais.
+Os demais estados são finais.
 
-A função de transição deste autômato é apresentada
-na Tabela~\ref{tab:afd-delimitador}.
+\medskip
+\noindent\textbf{Função de transição}
+
+A função de transição é apresentada na
+Tabela~\ref{tab:afd-operador}.
+
+O número total de transições é:
+
+\[
+    |Q|\times|\Sigma|=15\times9=135
+\]
+
+A tabela possui quinze linhas de estados e nove
+colunas, cada uma correspondente a um símbolo
+distinto do alfabeto.
+
+Cada uma das 135 células contém exatamente
+um estado de destino pertencente a $Q$.
+
+Dessa forma, todos os pares de $Q\times\Sigma$
+possuem exatamente uma transição definida,
+demonstrando que $\delta$ é uma função total.
+
+Sequências como \texttt{!}, \texttt{===} e
+\texttt{\textless{}\textgreater{}}
+são rejeitadas quando avaliadas como
+um único operador.
 
 
+% ================================================
+% PALAVRAS-CHAVE
+% ================================================
 
 \subsection{AFD de Palavras-chave}
 
-O autômato de palavras-chave é responsável pelo
-reconhecimento das palavras reservadas da
-mini-linguagem Coruripe.
+O autômato de palavras-chave reconhece as quatro
+palavras reservadas da mini-linguagem Coruripe:
 
-As palavras-chave definidas na especificação são:
-
-\begin{itemize}
-    \item \texttt{se};
-    \item \texttt{senao};
-    \item \texttt{var};
-    \item \texttt{fim}.
-\end{itemize}
+\[
+    P=\{\texttt{fim},\texttt{se},
+    \texttt{senao},\texttt{var}\}
+\]
 
 Sua definição formal é dada por:
 
 \[
-M_{pc} = (Q, \Sigma, \delta, q_0, F)
+    M_{\mathrm{pc}}=(Q,\Sigma,\delta,q_0,F)
 \]
 
+\begin{align*}
+    Q &= \{q_0,q_1,q_2,q_3,q_4,q_5,q_6,\\
+      &\qquad q_7,q_8,q_9,q_{10},q_{11},q_d\} \\
+    \Sigma &= \{a,e,f,i,m,n,o,r,s,v\} \\
+    F &= \{q_3,q_5,q_8,q_{11}\}
+\end{align*}
+
+O estado inicial é $q_0$.
+
+\medskip
+\noindent\textbf{Descrição dos estados}
+
 \begin{itemize}
-    \item $Q = \{q_0,q_1,\ldots,q_{11},q_d\}$;
-
-    \item $\Sigma = \{a,e,f,i,m,n,o,r,s,v\}$;
-
-    \item $q_0$: estado inicial;
-
-    \item $F = \{q_3,q_5,q_8,q_{11}\}$, correspondentes a
-    \texttt{fim}, \texttt{se}, \texttt{senao} e \texttt{var};
-
-    \item $\delta: Q \times \Sigma \rightarrow Q$:
-    função de transição total.
+    \item $q_0$: estado inicial.
+    \item $q_1$: representa a leitura de \texttt{f}.
+    \item $q_2$: representa a leitura de \texttt{fi}.
+    \item $q_3$: reconhece \texttt{fim}.
+    \item $q_4$: representa a leitura de \texttt{s}.
+    \item $q_5$: reconhece \texttt{se}.
+    \item $q_6$: representa a leitura de \texttt{sen}.
+    \item $q_7$: representa a leitura de \texttt{sena}.
+    \item $q_8$: reconhece \texttt{senao}.
+    \item $q_9$: representa a leitura de \texttt{v}.
+    \item $q_{10}$: representa a leitura de \texttt{va}.
+    \item $q_{11}$: reconhece \texttt{var}.
+    \item $q_d$: estado de erro, atingido quando
+    a sequência consumida deixa de corresponder
+    a uma palavra-chave válida ou a um de seus
+    prefixos.
 \end{itemize}
 
-\subsubsection{Descrição dos estados}
+O estado $q_5$, embora seja final, permite a
+continuação da leitura para reconhecer a palavra
+\texttt{senao}, pois \texttt{se} é um prefixo
+dessa palavra-chave.
 
-O autômato é construído a partir dos prefixos
-das palavras-chave válidas, permitindo o
-reaproveitamento de estados quando diferentes
-palavras possuem prefixos em comum.
+\medskip
+\noindent\textbf{Função de transição}
 
-O estado inicial $q_0$ representa o início
-do reconhecimento de uma cadeia.
+A função de transição é apresentada na
+Tabela~\ref{tab:afd-palavra-chave}.
 
-Os estados intermediários representam os
-prefixos das palavras-chave, enquanto os
-estados finais representam palavras completas.
+O alfabeto é composto pelas dez letras distintas
+presentes nas palavras reservadas.
 
-As palavras \texttt{se} e \texttt{senao}
-compartilham o mesmo prefixo. Dessa forma,
-o estado que reconhece a palavra \texttt{se}
-também permite a continuidade da leitura
-para reconhecer a palavra \texttt{senao}.
-
-O estado de erro $q_d$ recebe as transições
-inválidas e possui transições para si próprio
-para todos os símbolos do alfabeto.
-
-\subsubsection{Totalidade da função de transição}
-
-O autômato possui 13 estados e um alfabeto
-composto por 10 símbolos distintos.
-
-Portanto, a quantidade total de transições
-é dada por:
+O número total de transições é:
 
 \[
-|Q| \times |\Sigma| = 13 \times 10 = 130
+    |Q|\times|\Sigma|=13\times10=130
 \]
 
-\subsubsection{Critérios de aceitação e rejeição}
+A tabela possui treze linhas de estados e dez
+colunas de símbolos distintos. Cada uma das
+130 células contém exatamente um estado de
+destino pertencente a $Q$.
 
-São aceitas as quatro palavras-chave listadas nesta subseção.
+Logo, todos os pares de $Q\times\Sigma$
+possuem exatamente uma transição definida,
+demonstrando que $\delta$ é total.
 
-\begin{itemize}
-    \item Exemplos aceitos: \texttt{se},
-    \texttt{senao}, \texttt{var} e \texttt{fim};
-
-    \item Exemplos rejeitados: \texttt{sen},
-    \texttt{vari}, \texttt{fi},
-    \texttt{sevar} e \texttt{SE}.
-\end{itemize}
-
-Uma cadeia rejeitada pelo AFD de palavras-chave
-pode ser reconhecida pelo AFD de identificadores,
-desde que satisfaça suas regras de formação.
-
-Se os dois AFDs reconhecem a mesma cadeia completa,
-o scanner a classifica como palavra-chave.
-
-A função de transição deste autômato é apresentada
-na Tabela~\ref{tab:afd-palavra-chave}.
+Sequências incompletas, como \texttt{fi},
+\texttt{sen} e \texttt{va}, não são aceitas
+como palavras-chave.
 
 
+% ================================================
+% CONSOLIDACAO DOS RESULTADOS
+% ================================================
 
-\subsection{Consolidação dos Autômatos}
+\medskip
+\noindent\textbf{Consolidação das definições formais}
 
-A Tabela~\ref{tab:resumo-afds} compara os seis AFDs
-antes da minimização.
+\medskip
 
-\begin{table}[htbp]
-    \centering
-    \caption{Resumo quantitativo dos autômatos}
-    \label{tab:resumo-afds}
+O quadro a seguir apresenta a quantidade de
+estados, símbolos e transições dos seis
+autômatos definidos.
+
+\begin{center}
     \begin{tabular}{l|r|r|r}
         \hline
-        \textbf{Autômato} &
-        $\boldsymbol{|Q|}$ &
-        $\boldsymbol{|\Sigma|}$ &
-        $\boldsymbol{|\delta|}$ \\
+        AFD & $|Q|$ & $|\Sigma|$ &
+        $|Q|\times|\Sigma|$ \\
         \hline
         Identificadores & 3 & 63 & 189 \\
         Inteiros        & 4 & 10 & 40 \\
         Floats          & 6 & 11 & 66 \\
+        Delimitadores   & 6 & 4  & 24 \\
         Operadores      & 15 & 9 & 135 \\
-        Delimitadores   & 6 & 4 & 24 \\
         Palavras-chave  & 13 & 10 & 130 \\
         \hline
-        \textbf{Total} & \textbf{47} & -- &
-        \textbf{584} \\
+        Total           & 47 & -- & 584 \\
         \hline
     \end{tabular}
-\end{table}
+\end{center}
 
-A formalização matemática estabelece a base
-teórica para a implementação dos autômatos
-em Python, permitindo verificar a consistência
-entre a especificação da mini-linguagem,
-as tabelas de transição e o funcionamento
-do analisador léxico.
+Os seis autômatos possuem, conjuntamente,
+47 estados e 584 transições, considerando
+cada autômato individualmente.
 
-O scanner utiliza o reconhecimento individual
-dos autômatos, associado ao casamento mais
-longo e aos critérios de prioridade entre
-as categorias de tokens.
+A análise das tabelas demonstra que, em cada
+AFD, todos os pares de estados e símbolos
+do respectivo alfabeto possuem exatamente
+um estado de destino.
+
+A totalidade das funções de transição também
+foi verificada pelos testes de validação
+implementados no simulador em Python.
+
+É importante destacar que a rejeição de uma
+sequência por um AFD individual não implica
+necessariamente sua rejeição pelo analisador
+léxico completo. O scanner pode reconhecer
+essa sequência como uma combinação de tokens
+válidos, conforme as regras de reconhecimento
+da mini-linguagem.
+
+% FIM DA DEFINICAO FORMAL DOS AUTOMATOS
