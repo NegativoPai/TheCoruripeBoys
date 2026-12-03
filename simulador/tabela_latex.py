@@ -136,7 +136,7 @@ automatos = [
 ]
 
 
-def gerar(caminho="geradas/tabelas.tex"):
+def gerar(caminho="relatorio/tabelas.tex"):
     blocos = [
         "% Arquivo gerado por simulador/tabela_latex.py",
         "% Nao editar a mao: rode o script de novo depois de mudar algum AFD.",
