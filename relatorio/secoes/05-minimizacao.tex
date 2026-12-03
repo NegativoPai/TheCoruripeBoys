@@ -1,0 +1,137 @@
+
+A minimização de autômatos finitos determinísticos
+consiste em reduzir a quantidade de estados de um
+autômato sem alterar a linguagem reconhecida por ele.
+Esse processo ocorre por meio da identificação de
+estados equivalentes, que podem ser agrupados em uma
+única classe de equivalência.
+
+Para realizar esse procedimento, foi utilizado o
+algoritmo de refinamento de partições, baseado no
+método apresentado por Hopcroft
+\cite{hopcroft2006}. Inicialmente, os estados são
+separados em dois conjuntos: estados finais ($F$)
+e estados não finais ($Q-F$). Em seguida, as
+partições são refinadas sucessivamente, considerando
+as transições dos estados, até que não sejam
+possíveis novas divisões.
+
+\subsection{Resultados da minimização}
+
+O algoritmo foi aplicado aos seis autômatos
+construídos para a linguagem: identificadores,
+inteiros, floats, delimitadores, operadores e
+palavras-chave.
+
+A Tabela~\ref{tab:resultados-minimizacao} apresenta
+a quantidade de estados antes e depois da aplicação
+do algoritmo.
+
+\begin{table}[htbp]
+\centering
+\caption{Resultados da minimização dos autômatos}
+\label{tab:resultados-minimizacao}
+\begin{tabular}{lccc}
+\hline
+\textbf{Autômato} &
+\textbf{Original} &
+\textbf{Minimizado} &
+\textbf{Redução} \\
+\hline
+Identificador & 3 & 3 & 0 \\
+Inteiro & 4 & 4 & 0 \\
+Float & 6 & 6 & 0 \\
+Delimitador & 6 & 3 & 3 \\
+Operador & 15 & 5 & 10 \\
+Palavra-chave & 13 & 11 & 2 \\
+\hline
+\textbf{Total} & \textbf{47} &
+\textbf{32} & \textbf{15} \\
+\hline
+\end{tabular}
+\end{table}
+
+Os resultados demonstram que os autômatos de
+identificadores, inteiros e floats já eram mínimos,
+não apresentando fusões de estados. Por outro lado,
+os autômatos de delimitadores, operadores e
+palavras-chave apresentaram reduções.
+
+\subsection{Análise das classes de equivalência}
+
+No autômato de delimitadores, os estados
+$q_1$, $q_2$, $q_3$ e $q_4$ foram agrupados em
+uma única classe de equivalência, correspondente
+aos símbolos \texttt{(}, \texttt{)},
+\texttt{,} e \texttt{;}. Com isso, o autômato
+passou de seis para três estados.
+
+O maior resultado de redução ocorreu no autômato
+de operadores, que passou de quinze para cinco
+estados. Foram identificadas duas classes de
+equivalência:
+
+\[
+C_1 = \{q_2,q_3,q_4,q_5,q_6,q_7,q_9,q_{11},q_{13}\}
+\]
+
+Essa classe reúne os estados correspondentes aos
+operadores completos \texttt{!=}, \texttt{\%},
+\texttt{*}, \texttt{+}, \texttt{-}, \texttt{/},
+\texttt{<=}, \texttt{==} e \texttt{>=}. Todos
+são estados finais e não possuem transições
+adicionais.
+
+A segunda classe é:
+
+\[
+C_2 = \{q_8,q_{10},q_{12}\}
+\]
+
+Ela reúne os estados correspondentes aos símbolos
+\texttt{<}, \texttt{=} e \texttt{>}. Esses estados
+são finais e aceitam uma transição adicional com
+o símbolo \texttt{=} para formar os operadores
+compostos \texttt{<=}, \texttt{==} e \texttt{>=}.
+
+Além dessas duas classes, os estados $q_0$, $q_1$
+e $q_d$ permanecem como classes unitárias, pois
+não são equivalentes entre si nem podem ser
+agrupados com os demais estados.
+
+Assim, o autômato minimizado apresenta cinco
+classes de equivalência: duas classes com múltiplos
+estados e três classes unitárias. A partição dos
+quinze estados originais pode ser representada
+pela soma:
+
+\[
+9 + 3 + 1 + 1 + 1 = 15
+\]
+
+Portanto, essas cinco classes correspondem aos
+cinco estados do autômato minimizado.
+
+No autômato de palavras-chave, foi identificada
+a classe de equivalência:
+
+\[
+C_3 = \{q_3,q_8,q_{11}\}
+\]
+
+Essa classe corresponde às palavras reservadas
+\texttt{fim}, \texttt{senao} e \texttt{var}.
+A fusão desses estados reduziu o autômato de
+treze para onze estados.
+
+\subsection{Considerações finais}
+
+A aplicação do algoritmo permitiu reduzir o
+conjunto total de estados dos seis autômatos
+de 47 para 32, por meio da fusão de 15 estados
+equivalentes.
+
+Os resultados demonstram que a minimização
+contribuiu para simplificar as estruturas dos
+autômatos, mantendo a capacidade de reconhecimento
+dos tokens definidos para a linguagem.
