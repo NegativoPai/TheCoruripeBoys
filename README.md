@@ -57,7 +57,7 @@ Arquivo|Seção|Autor
 `relatorio/secoes/02-linguagem.tex`|A Mini-Linguagem|[Thallys013](https://github.com/Thallys013)
 `relatorio/secoes/03-definicao-formal.tex`|Definição Formal dos Autômatos|[williamalcai](https://github.com/williamalcai)
 `relatorio/secoes/04-diagramas.tex`|Diagramas de Transição|[IvanDev404](https://github.com/IvanDev404)
-`relatorio/secoes/05-minimizacao.tex`|Minimização|[Gustavo9291](https://github.com/Gustavo9291)
+`relatorio/secoes/05-minimizacao.tex`|Minimização|[jose8892-cell](https://github.com/jose8892-cell)
 `relatorio/secoes/06-implementacao.tex`|Implementação|[NegativoPai](https://github.com/NegativoPai)
 `relatorio/secoes/07-conclusao.tex`|Conclusão|[NegativoPai](https://github.com/NegativoPai)
 
